@@ -198,7 +198,7 @@ export default function AdminDashboard() {
                       href={`/admin/organizations/${organization.id}`}
                       className="text-sm font-semibold text-primary hover:underline"
                     >
-                      View
+                      View org.
                     </Link>
                   </td>
                 </tr>
@@ -243,7 +243,7 @@ export default function AdminDashboard() {
                   href={`/admin/organizations/${organization.id}`}
                   className="font-semibold text-primary hover:underline"
                 >
-                  View organization
+                  View organization..
                 </Link>
               </div>
             </div>

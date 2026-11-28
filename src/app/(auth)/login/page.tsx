@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   CheckCircle2,
@@ -13,6 +14,9 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { TaskerLogo } from "@/components/layout/tasker-logo";
+import { getUsers } from "@/lib/users";
+import { setCurrentUser } from "@/lib/auth";
+import type { User } from "@/lib/mock-data/users";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -21,6 +25,8 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -34,28 +40,50 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      /*
-       * Later:
-       *
-       * POST /api/login
-       *
-       * {
-       *   email,
-       *   password,
-       *   remember: rememberMe
-       * }
-       */
-
       await new Promise((resolve) => setTimeout(resolve, 1200));
 
-      console.log({
-        email,
-        password,
-        rememberMe,
+      const allUsers = getUsers();
+      const user = allUsers.find((u) => u.email === email.trim());
+
+      if (!user) {
+        setError("Invalid email or password.");
+        return;
+      }
+
+      setCurrentUser({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        organizationId: user.organizationId,
+        organization: user.organization,
+        teamId: user.teamId,
       });
 
-      // Later:
-      // router.push("/dashboard");
+      document.cookie = `tasker-user=${JSON.stringify({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role === "Organization Admin"
+          ? "organization_admin"
+          : user.role === "Team Lead"
+            ? "team_lead"
+            : "member",
+      })}; path=/; max-age=86400`;
+
+      const callbackUrl = searchParams.get("callbackUrl") || "/";
+
+      if (callbackUrl && callbackUrl !== "/") {
+        router.push(callbackUrl);
+      } else {
+        const roleDashboard =
+          user.role === "Organization Admin"
+            ? "/organization"
+            : user.role === "Team Lead"
+              ? "/team"
+              : "/member";
+        router.push(roleDashboard);
+      }
     } catch {
       setError("Unable to sign in. Please try again.");
     } finally {
@@ -277,10 +305,10 @@ export default function LoginPage() {
               </Link>
             </div>
 
-            <p className="mt-7 text-center text-xs leading-5 text-muted-foreground">
-              Need help accessing your account? Contact your organization
-              administrator.
-            </p>
+              <p className="mt-7 text-center text-xs leading-5 text-muted-foreground">
+                Need help accessing your account? Contact your organization
+                administrator.
+              </p>
           </div>
         </section>
       </div>

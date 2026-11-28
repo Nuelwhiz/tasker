@@ -2,6 +2,7 @@ import {
   users as initialUsers,
   type User,
 } from "@/lib/mock-data/users";
+import type { MemberRole, UserStatus } from "@/lib/types/roles";
 
 const STORAGE_KEY = "tasker-users";
 
@@ -43,7 +44,7 @@ export function saveUsers(users: User[]) {
 export function inviteUser(data: {
   name: string;
   email: string;
-  role: User["role"];
+  role: MemberRole;
   organization: string;
   organizationId: number;
   teamId?: number | null;
@@ -61,7 +62,7 @@ export function inviteUser(data: {
     name: data.name,
     email: data.email,
     role: data.role,
-    status: "Pending",
+    status: "Pending" as UserStatus,
     joinedAt: "Pending",
     organization: data.organization,
     organizationId: data.organizationId,
@@ -75,7 +76,7 @@ export function inviteUser(data: {
 
 export function updateUserStatus(
   id: number,
-  status: User["status"]
+  status: UserStatus
 ) {
   const currentUsers = getUsers();
 
@@ -99,4 +100,68 @@ export function deleteUser(id: number) {
   );
 
   saveUsers(updatedUsers);
+}
+
+export function getUsersByOrganization(
+  organizationId: number
+): User[] {
+  return getUsers().filter(
+    (user) => user.organizationId === organizationId
+  );
+}
+
+export function getUserByIdAndOrganization(
+  userId: number,
+  organizationId: number
+): User | null {
+  return (
+    getUsers().find(
+      (user) => user.id === userId && user.organizationId === organizationId
+    ) ?? null
+  );
+}
+
+export function updateUser(
+  userId: number,
+  organizationId: number,
+  data: Partial<Omit<User, "id" | "organizationId">>
+): User | null {
+  const currentUsers = getUsers();
+
+  const userIndex = currentUsers.findIndex(
+    (user) =>
+      user.id === userId &&
+      user.organizationId === organizationId
+  );
+
+  if (userIndex === -1) {
+    return null;
+  }
+
+  const updatedUser: User = {
+    ...currentUsers[userIndex],
+    ...data,
+  };
+
+  const updatedUsers = [...currentUsers];
+  updatedUsers[userIndex] = updatedUser;
+
+  saveUsers(updatedUsers);
+
+  return updatedUser;
+}
+
+export function createUser(data: Omit<User, "id">): User {
+  const currentUsers = getUsers();
+
+  const newUser: User = {
+    ...data,
+    id: Date.now(),
+  };
+
+  const updatedUsers = [...currentUsers, newUser];
+
+  saveUsers(updatedUsers);
+
+  return newUser;
 }

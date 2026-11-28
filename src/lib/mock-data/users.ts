@@ -1,9 +1,11 @@
+import type { MemberRole, UserStatus } from "@/lib/types/roles";
+
 export type User = {
   id: number;
   name: string;
   email: string;
-  role: "Organization Admin" | "Team Lead" | "Member";
-  status: "Active" | "Inactive" | "Pending";
+  role: MemberRole;
+  status: UserStatus;
   joinedAt: string;
   organization: string;
   organizationId: number;

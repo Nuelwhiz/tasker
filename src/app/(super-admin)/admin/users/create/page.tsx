@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   Building2,
@@ -11,45 +11,76 @@ import {
   Save,
   User,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import AdminLayout from "@/components/layout/admin-layout";
-
-const organizations = [
-  {
-    id: 1,
-    name: "University of Lagos",
-  },
-  {
-    id: 2,
-    name: "Lagos State University",
-  },
-  {
-    id: 3,
-    name: "Yaba College of Technology",
-  },
-];
+import { createUser } from "@/lib/users";
+import { getOrganizations } from "@/lib/organizations";
+import type { Organization } from "@/lib/mock-data/organizations";
+import type { MemberRole } from "@/lib/types/roles";
 
 export default function CreateUserPage() {
+  const router = useRouter();
+
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [organizationId, setOrganizationId] = useState("");
-  const [role, setRole] = useState("Member");
-  const [status, setStatus] = useState("Active");
+  const [role, setRole] = useState<MemberRole>("Member");
+  const [status, setStatus] = useState<"Active" | "Inactive" | "Pending">(
+    "Active"
+  );
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    setOrganizations(getOrganizations());
+  }, []);
+
+  const handleSubmit = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
 
-    console.log({
-      name,
-      email,
-      organizationId,
-      role,
-      status,
-      password,
-    });
+    setError("");
 
-    alert("User created successfully.");
+    if (!name.trim() || !email.trim() || !organizationId) {
+      setError("Please fill in all required fields.");
+      return;
+    }
+
+    const org = organizations.find((o) => String(o.id) === organizationId);
+
+    if (!org) {
+      setError("Invalid organization selected.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      createUser({
+        name: name.trim(),
+        email: email.trim(),
+        role,
+        status,
+        joinedAt: new Date().toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }),
+        organization: org.name,
+        organizationId: Number(organizationId),
+        teamId: null,
+      });
+
+      router.push("/admin/users");
+    } catch {
+      setError("Failed to create user. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -92,6 +123,12 @@ export default function CreateUserPage() {
             Add a new user to a Tasker organization.
           </p>
         </div>
+
+        {error && (
+          <div className="rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            {error}
+          </div>
+        )}
 
         {/* Form */}
         <form onSubmit={handleSubmit}>
@@ -244,7 +281,7 @@ export default function CreateUserPage() {
                     {organizations.map((organization) => (
                       <option
                         key={organization.id}
-                        value={organization.id}
+                        value={String(organization.id)}
                       >
                         {organization.name}
                       </option>
@@ -265,7 +302,7 @@ export default function CreateUserPage() {
                     id="role"
                     value={role}
                     onChange={(event) =>
-                      setRole(event.target.value)
+                      setRole(event.target.value as MemberRole)
                     }
                     required
                     className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
@@ -280,10 +317,6 @@ export default function CreateUserPage() {
 
                     <option value="Organization Admin">
                       Organization Admin
-                    </option>
-
-                    <option value="Super Admin">
-                      Super Admin
                     </option>
                   </select>
                 </div>
@@ -301,7 +334,7 @@ export default function CreateUserPage() {
                     id="status"
                     value={status}
                     onChange={(event) =>
-                      setStatus(event.target.value)
+                      setStatus(event.target.value as "Active" | "Inactive" | "Pending")
                     }
                     required
                     className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
@@ -312,6 +345,10 @@ export default function CreateUserPage() {
 
                     <option value="Inactive">
                       Inactive
+                    </option>
+
+                    <option value="Pending">
+                      Pending
                     </option>
                   </select>
                 </div>
@@ -329,10 +366,11 @@ export default function CreateUserPage() {
 
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+                disabled={loading}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Save className="h-4 w-4" />
-                Create User
+                {loading ? "Creating..." : "Create User"}
               </button>
             </div>
           </div>

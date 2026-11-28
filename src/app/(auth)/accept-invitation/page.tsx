@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   CheckCircle2,
@@ -11,13 +11,17 @@ import {
   LockKeyhole,
   Mail,
   ShieldCheck,
-  User,
+  User as UserIcon,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { TaskerLogo } from "@/components/layout/tasker-logo";
+import { createUser } from "@/lib/services/user-service";
+import { setCurrentUser } from "@/lib/auth";
+import type { User } from "@/lib/mock-data/users";
 
 export default function AcceptInvitePage() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const token = searchParams.get("token");
 
   const [showPassword, setShowPassword] = useState(false);
@@ -96,14 +100,43 @@ export default function AcceptInvitePage() {
 
       await new Promise((resolve) => setTimeout(resolve, 1200));
 
-      console.log({
-        token,
-        fullName,
-        password,
+      const newUser = await createUser({
+        name: fullName.trim(),
+        email: invitedEmail,
+        role: role as User["role"],
+        status: "Active",
+        joinedAt: new Date().toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }),
+        organization: organizationName,
+        organizationId: 1,
+        teamId: null,
       });
 
-      // Later:
-      // router.push("/login?invited=success");
+      setCurrentUser({
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role,
+        organizationId: newUser.organizationId,
+        organization: newUser.organization,
+        teamId: newUser.teamId,
+      });
+
+      document.cookie = `tasker-user=${JSON.stringify({
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role === "Organization Admin"
+          ? "organization_admin"
+          : newUser.role === "Team Lead"
+            ? "team_lead"
+            : "member",
+      })}; path=/; max-age=86400`;
+
+      router.push("/organization");
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -233,7 +266,7 @@ export default function AcceptInvitePage() {
                 </label>
 
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <UserIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
                   <input
                     id="fullName"

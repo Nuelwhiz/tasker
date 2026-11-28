@@ -15,21 +15,16 @@ import {
 
 import AdminLayout from "@/components/layout/admin-layout";
 import { users } from "@/lib/mock-data/users";
+import {
+  createUser,
+  getUserByIdAndOrganization,
+  updateUser,
+} from "@/lib/users";
+import { getOrganizations } from "@/lib/organizations";
+import type { Organization } from "@/lib/mock-data/organizations";
+import type { MemberRole } from "@/lib/types/roles";
 
-const organizations = [
-  {
-    id: 1,
-    name: "University of Lagos",
-  },
-  {
-    id: 2,
-    name: "Lagos State University",
-  },
-  {
-    id: 3,
-    name: "Yaba College of Technology",
-  },
-];
+const organizations: Organization[] = getOrganizations();
 
 export default function EditUserPage() {
   const params = useParams();
@@ -39,18 +34,20 @@ export default function EditUserPage() {
 
   const user = users.find((item) => item.id === userId);
 
+  const [orgs, setOrgs] = useState<Organization[]>(organizations);
   const [name, setName] = useState<string>(user?.name ?? "");
   const [email, setEmail] = useState<string>(user?.email ?? "");
   const [organizationId, setOrganizationId] = useState<string>(
-    user ? String(user.organizationId) : "",
+    user ? String(user.organizationId) : ""
   );
-  const [role, setRole] = useState<string>(
-    user?.role ?? "Member",
+  const [role, setRole] = useState<MemberRole>(
+    user?.role ?? "Member"
   );
-  const [status, setStatus] = useState<string>(
-    user?.status ?? "Active",
+  const [status, setStatus] = useState<"Active" | "Inactive" | "Pending">(
+    user?.status ?? "Active"
   );
   const [password, setPassword] = useState<string>("");
+  const [error, setError] = useState("");
 
   if (!user) {
     return (
@@ -88,8 +85,9 @@ export default function EditUserPage() {
   ) => {
     event.preventDefault();
 
+    setError("");
+
     const updatedUser = {
-      id: user.id,
       name,
       email,
       organizationId: Number(organizationId),
@@ -98,11 +96,17 @@ export default function EditUserPage() {
       password: password || undefined,
     };
 
-    // Temporary mock update.
-    // This will be replaced with a Laravel API request later.
-    console.log("Updated user:", updatedUser);
+    const result = updateUser(user.id, Number(organizationId), {
+      name,
+      email,
+      role,
+      status,
+    });
 
-    alert("User updated successfully.");
+    if (!result) {
+      setError("Failed to update user. User not found.");
+      return;
+    }
 
     router.push(`/admin/users/${user.id}`);
   };
@@ -156,6 +160,12 @@ export default function EditUserPage() {
             Update this user's account information and access.
           </p>
         </div>
+
+        {error && (
+          <div className="rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            {error}
+          </div>
+        )}
 
         {/* Form */}
         <form onSubmit={handleSubmit}>
@@ -305,10 +315,10 @@ export default function EditUserPage() {
                       Select organization
                     </option>
 
-                    {organizations.map((organization) => (
+                    {orgs.map((organization) => (
                       <option
                         key={organization.id}
-                        value={organization.id}
+                        value={String(organization.id)}
                       >
                         {organization.name}
                       </option>
@@ -329,7 +339,7 @@ export default function EditUserPage() {
                     id="role"
                     value={role}
                     onChange={(event) =>
-                      setRole(event.target.value)
+                      setRole(event.target.value as MemberRole)
                     }
                     required
                     className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
@@ -344,10 +354,6 @@ export default function EditUserPage() {
 
                     <option value="Organization Admin">
                       Organization Admin
-                    </option>
-
-                    <option value="Super Admin">
-                      Super Admin
                     </option>
                   </select>
                 </div>
@@ -365,7 +371,7 @@ export default function EditUserPage() {
                     id="status"
                     value={status}
                     onChange={(event) =>
-                      setStatus(event.target.value)
+                      setStatus(event.target.value as "Active" | "Inactive" | "Pending")
                     }
                     required
                     className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
@@ -376,6 +382,10 @@ export default function EditUserPage() {
 
                     <option value="Inactive">
                       Inactive
+                    </option>
+
+                    <option value="Pending">
+                      Pending
                     </option>
                   </select>
                 </div>

@@ -30,7 +30,7 @@ export function TaskerLogo({
             light ? "text-white" : "text-foreground"
           }`}
         >
-          Tasker
+          UpTasker
         </span>
       )}
     </Link>

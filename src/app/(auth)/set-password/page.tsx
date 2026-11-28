@@ -6,6 +6,9 @@ import { CheckCircle2, Eye, EyeOff, LockKeyhole } from "lucide-react";
 
 import { TaskerLogo } from "@/components/layout/tasker-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { createUser } from "@/lib/services/user-service";
+import { setCurrentUser } from "@/lib/auth";
+import type { User } from "@/lib/mock-data/users";
 
 export default function SetPasswordPage() {
   const [token, setToken] = useState("");
@@ -84,6 +87,42 @@ export default function SetPasswordPage() {
       // });
 
       await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      const newUser = await createUser({
+        name: "New User",
+        email: "newuser@example.com",
+        role: "Member" as User["role"],
+        status: "Active",
+        joinedAt: new Date().toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }),
+        organization: "Acme Technologies",
+        organizationId: 1,
+        teamId: null,
+      });
+
+      setCurrentUser({
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role,
+        organizationId: newUser.organizationId,
+        organization: newUser.organization,
+        teamId: newUser.teamId,
+      });
+
+      document.cookie = `tasker-user=${JSON.stringify({
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role === "Organization Admin"
+          ? "organization_admin"
+          : newUser.role === "Team Lead"
+            ? "team_lead"
+            : "member",
+      })}; path=/; max-age=86400`;
 
       setSuccess(true);
     } catch {
