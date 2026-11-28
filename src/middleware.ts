@@ -2,7 +2,10 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import type { UserRole } from "@/lib/types/roles";
-import { getDashboardForRole, hasRouteAccess } from "@/lib/auth";
+import {
+  getDashboardForRole,
+  hasRouteAccess,
+} from "@/lib/auth";
 
 const AUTH_COOKIE = "tasker-user";
 
@@ -65,6 +68,10 @@ export function middleware(request: NextRequest) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(loginUrl);
+  }
+
+  if (userRole === "super_admin") {
+    return NextResponse.next();
   }
 
   if (!hasRouteAccess(pathname, userRole)) {

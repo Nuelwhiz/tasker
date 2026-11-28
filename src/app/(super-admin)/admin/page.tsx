@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import {
   Building2,
   ChevronRight,
@@ -11,49 +12,42 @@ import {
 } from "lucide-react";
 
 import AdminLayout from "@/components/layout/admin-layout";
-
-const organizations = [
-  {
-    id: 1,
-    name: "Acme Technologies",
-    admin: "John Doe",
-    users: 24,
-    status: "Active",
-    created: "Sep 4, 2026",
-  },
-  {
-    id: 2,
-    name: "Bright Solutions",
-    admin: "Sarah Williams",
-    users: 16,
-    status: "Active",
-    created: "Sep 2, 2026",
-  },
-  {
-    id: 3,
-    name: "Nova Labs",
-    admin: "Michael James",
-    users: 8,
-    status: "Pending",
-    created: "Aug 30, 2026",
-  },
-  {
-    id: 4,
-    name: "Vertex Digital",
-    admin: "David Okafor",
-    users: 31,
-    status: "Active",
-    created: "Aug 27, 2026",
-  },
-];
+import { getOrganizations } from "@/lib/organizations";
+import { getUsers } from "@/lib/users";
+import type { Organization } from "@/lib/mock-data/organizations";
+import type { User } from "@/lib/mock-data/users";
 
 export default function AdminDashboard() {
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [allUsers, setAllUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadData() {
+      try {
+        setOrganizations(getOrganizations());
+        setAllUsers(getUsers());
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadData();
+  }, []);
+
+  const activeOrganizations = organizations.filter(
+    (o) => o.status === "Active"
+  ).length;
+
+  const pendingOrganizations = organizations.filter(
+    (o) => o.status === "Pending"
+  ).length;
+
   return (
     <AdminLayout
       title="Super Admin Dashboard"
       subtitle="Tasker Administration"
     >
-      {/* Welcome */}
       <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
         <div>
           <p className="text-sm font-medium text-primary">
@@ -79,38 +73,46 @@ export default function AdminDashboard() {
         </Link>
       </div>
 
-      {/* Stats */}
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          title="Organizations"
-          value="12"
-          description="+2 this month"
-          icon={Building2}
-        />
+      {loading ? (
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="animate-pulse rounded-2xl border border-border bg-card p-5" />
+          ))}
+        </div>
+      ) : (
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard
+            title="Organizations"
+            value={organizations.length.toString()}
+            description="+2 this month"
+            icon={Building2}
+          />
 
-        <StatCard
-          title="Total users"
-          value="248"
-          description="+18 this month"
-          icon={Users}
-        />
+          <StatCard
+            title="Total users"
+            value={allUsers.length.toString()}
+            description="+18 this month"
+            icon={Users}
+          />
 
-        <StatCard
-          title="Active organizations"
-          value="10"
-          description="83% of all organizations"
-          icon={ShieldCheck}
-        />
+          <StatCard
+            title="Active organizations"
+            value={activeOrganizations.toString()}
+            description={`${Math.round(
+              (activeOrganizations / Math.max(organizations.length, 1)) * 100
+            )}% of all organizations`}
+            icon={ShieldCheck}
+          />
 
-        <StatCard
-          title="Pending invitations"
-          value="2"
-          description="Awaiting acceptance"
-          icon={UserRoundCog}
-        />
-      </div>
+          <StatCard
+            title="Pending organizations"
+            value={pendingOrganizations.toString()}
+            description="Awaiting activation"
+            icon={UserRoundCog}
+          />
+        </div>
+      )}
 
-      {/* Organizations */}
       <div className="mt-8 rounded-2xl border border-border bg-card">
         <div className="flex flex-col gap-4 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
@@ -130,7 +132,6 @@ export default function AdminDashboard() {
           </Link>
         </div>
 
-        {/* Desktop table */}
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full">
             <thead>
@@ -160,7 +161,7 @@ export default function AdminDashboard() {
             </thead>
 
             <tbody>
-              {organizations.map((organization) => (
+              {organizations.slice(0, 5).map((organization) => (
                 <tr
                   key={organization.id}
                   className="border-b border-border last:border-0"
@@ -206,52 +207,8 @@ export default function AdminDashboard() {
             </tbody>
           </table>
         </div>
-
-        {/* Mobile cards */}
-        <div className="divide-y divide-border md:hidden">
-          {organizations.map((organization) => (
-            <div
-              key={organization.id}
-              className="p-5"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Building2 className="h-5 w-5" />
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold">
-                      {organization.name}
-                    </p>
-
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {organization.admin}
-                    </p>
-                  </div>
-                </div>
-
-                <StatusBadge status={organization.status} />
-              </div>
-
-              <div className="mt-4 flex items-center justify-between text-sm">
-                <div className="text-muted-foreground">
-                  {organization.users} users
-                </div>
-
-                <Link
-                  href={`/admin/organizations/${organization.id}`}
-                  className="font-semibold text-primary hover:underline"
-                >
-                  View organization..
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
       </div>
 
-      {/* Quick actions */}
       <div className="mt-8">
         <h3 className="font-bold">Quick actions</h3>
 

@@ -20,7 +20,7 @@ import AdminLayout from "@/components/layout/admin-layout";
 import { getOrganization } from "@/lib/organizations";
 import { getMeetings } from "@/lib/services/meeting-service";
 import { getTeams } from "@/lib/services/team-service";
-import { getUsers } from "@/lib/services/user-service";
+import { getUsersByOrganization as getUsers } from "@/lib/services/user-service";
 
 import type {
   Meeting,

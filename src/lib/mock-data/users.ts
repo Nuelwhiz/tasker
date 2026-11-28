@@ -14,6 +14,17 @@ export type User = {
 
 export const users: User[] = [
   {
+    id: 0,
+    name: "Super Admin",
+    email: "super.admin@tasker.com",
+    role: "Super Admin",
+    status: "Active",
+    joinedAt: "Jan 1, 2026",
+    organization: "Tasker Platform",
+    organizationId: 0,
+    teamId: null,
+  },
+  {
     id: 1,
     name: "John Doe",
     email: "john.doe@acmetech.com",

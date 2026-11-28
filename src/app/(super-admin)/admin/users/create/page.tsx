@@ -307,6 +307,10 @@ export default function CreateUserPage() {
                     required
                     className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
                   >
+                    <option value="Super Admin">
+                      Super Admin
+                    </option>
+
                     <option value="Member">
                       Member
                     </option>

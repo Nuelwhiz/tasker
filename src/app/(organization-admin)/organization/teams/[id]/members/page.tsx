@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -21,14 +21,18 @@ import {
   getAvailableTeamMembers,
   getTeamMembers,
   removeUserFromTeam,
+  getUsersByOrganization as getUsers,
 } from "@/lib/services/user-service";
-
+import { getCurrentUser } from "@/lib/auth";
 import type { User } from "@/lib/mock-data/users";
-
-const ORGANIZATION_ID = 1;
 
 export default function TeamMembersPage() {
   const params = useParams();
+  const router = useRouter();
+
+  const currentUser = getCurrentUser();
+  const organizationId = currentUser?.organizationId ?? 1;
+
   const teamId = Number(params.id);
 
   const [organization, setOrganization] = useState<Awaited<
@@ -61,10 +65,10 @@ export default function TeamMembersPage() {
           teamMembersData,
           availableMembersData,
         ] = await Promise.all([
-          getOrganization(ORGANIZATION_ID),
-          getTeam(teamId, ORGANIZATION_ID),
-          getTeamMembers(ORGANIZATION_ID, teamId),
-          getAvailableTeamMembers(ORGANIZATION_ID, teamId),
+          getOrganization(organizationId),
+          getTeam(teamId, organizationId),
+          getTeamMembers(organizationId, teamId),
+          getAvailableTeamMembers(organizationId, teamId),
         ]);
 
         if (!mounted) {
@@ -95,8 +99,8 @@ export default function TeamMembersPage() {
 
   const refreshMembers = async () => {
     const [teamMembersData, availableMembersData] = await Promise.all([
-      getTeamMembers(ORGANIZATION_ID, teamId),
-      getAvailableTeamMembers(ORGANIZATION_ID, teamId),
+      getTeamMembers(organizationId, teamId),
+      getAvailableTeamMembers(organizationId, teamId),
     ]);
 
     setTeamMembers(teamMembersData);
@@ -109,7 +113,7 @@ export default function TeamMembersPage() {
 
       const updatedUser = await assignUserToTeam(
         userId,
-        ORGANIZATION_ID,
+        organizationId,
         teamId
       );
 
@@ -131,7 +135,7 @@ export default function TeamMembersPage() {
 
       const updatedUser = await removeUserFromTeam(
         userId,
-        ORGANIZATION_ID
+        organizationId
       );
 
       if (!updatedUser) {

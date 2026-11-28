@@ -151,12 +151,12 @@ const roleInfo = {
 export default function AdminSidebar({
   mobileOpen = false,
   onClose,
-  role = "super_admin",
+  role,
 }: AdminSidebarProps) {
   const pathname = usePathname();
 
-  const navigation = navigationByRole[role];
-  const info = roleInfo[role];
+  const navigation = role ? navigationByRole[role] : [];
+  const info = role ? roleInfo[role] : null;
 
   return (
     <aside
@@ -172,7 +172,7 @@ export default function AdminSidebar({
       {/* Navigation */}
       <div className="flex-1 overflow-y-auto px-4 py-6">
         <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          {info.section}
+          {info?.section}
         </p>
 
         <nav className="space-y-1">
@@ -212,10 +212,10 @@ export default function AdminSidebar({
           </p>
 
           <Link
-            href={info.supportHref}
+            href={info?.supportHref ?? "/"}
             onClick={onClose}
             className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-              pathname.startsWith(info.supportHref)
+              pathname.startsWith(info?.supportHref ?? "/")
                 ? "bg-primary/10 font-semibold text-primary"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
@@ -231,16 +231,16 @@ export default function AdminSidebar({
         <div className="mb-3 rounded-xl bg-muted/50 p-3">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
-              {info.initials}
+              {info?.initials ?? "??"}
             </div>
 
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">
-                {info.label}
+                {info?.label ?? "User"}
               </p>
 
               <p className="truncate text-xs text-muted-foreground">
-                {info.description}
+                {info?.description ?? ""}
               </p>
             </div>
           </div>

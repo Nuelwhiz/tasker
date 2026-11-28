@@ -16,7 +16,7 @@ import {
 import { ThemeToggle } from "@/components/theme-toggle";
 import { TaskerLogo } from "@/components/layout/tasker-logo";
 import { createUser } from "@/lib/services/user-service";
-import { setCurrentUser } from "@/lib/auth";
+import { setCurrentUser, memberRoleToUserRole } from "@/lib/auth";
 import type { User } from "@/lib/mock-data/users";
 
 export default function AcceptInvitePage() {
@@ -119,7 +119,8 @@ export default function AcceptInvitePage() {
         id: newUser.id,
         name: newUser.name,
         email: newUser.email,
-        role: newUser.role,
+        role: memberRoleToUserRole(newUser.role),
+        memberRole: newUser.role,
         organizationId: newUser.organizationId,
         organization: newUser.organization,
         teamId: newUser.teamId,
@@ -129,11 +130,11 @@ export default function AcceptInvitePage() {
         id: newUser.id,
         name: newUser.name,
         email: newUser.email,
-        role: newUser.role === "Organization Admin"
-          ? "organization_admin"
-          : newUser.role === "Team Lead"
-            ? "team_lead"
-            : "member",
+        role: memberRoleToUserRole(newUser.role),
+        memberRole: newUser.role,
+        organizationId: newUser.organizationId,
+        organization: newUser.organization,
+        teamId: newUser.teamId,
       })}; path=/; max-age=86400`;
 
       router.push("/organization");

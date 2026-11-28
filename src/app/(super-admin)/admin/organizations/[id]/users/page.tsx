@@ -16,7 +16,10 @@ import {
 
 import AdminLayout from "@/components/layout/admin-layout";
 
-import { getUsers, inviteUser } from "@/lib/users";
+import {
+  getUsersByOrganization as getUsers,
+  createUser,
+} from "@/lib/users";
 import type { User as UserType } from "@/lib/mock-data/users";
 
 import { getOrganizations } from "@/lib/organizations";
@@ -58,7 +61,7 @@ export default function OrganizationUsersPage() {
   const organizationId = Number(params.id);
 
   useEffect(() => {
-    setUsers(getUsers());
+    setUsers(getUsers(organizationId));
     setOrganizations(getOrganizations());
   }, []);
 
@@ -113,12 +116,19 @@ export default function OrganizationUsersPage() {
 
     if (!fullName || !email.trim()) return;
 
-    const newUser = inviteUser({
+    const newUser = createUser({
       name: fullName,
       email: email.trim(),
       role,
+      status: "Active",
+      joinedAt: new Date().toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
       organization: organization.name,
       organizationId: organization.id,
+      teamId: null,
     });
 
     setUsers((currentUsers) => [

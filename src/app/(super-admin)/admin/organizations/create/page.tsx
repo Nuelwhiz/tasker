@@ -7,12 +7,12 @@ import {
   ArrowLeft,
   Building2,
   Mail,
-  ShieldCheck,
   Users,
 } from "lucide-react";
 
 import AdminLayout from "@/components/layout/admin-layout";
-import { createOrganization } from "@/lib/organizations";
+import { createOrganization, assignAdminToOrganization } from "@/lib/organizations";
+import { createUser } from "@/lib/users";
 
 export default function InviteOrganizationPage() {
   const router = useRouter();
@@ -47,7 +47,7 @@ export default function InviteOrganizationPage() {
 
     setIsSubmitting(true);
 
-    createOrganization({
+    const organization = createOrganization({
       name: formData.organizationName,
       email: formData.organizationEmail,
       phone: formData.organizationPhone,
@@ -55,6 +55,28 @@ export default function InviteOrganizationPage() {
       admin: `${formData.adminFirstName} ${formData.adminLastName}`,
       adminEmail: formData.adminEmail,
     });
+
+    createUser({
+      name: `${formData.adminFirstName} ${formData.adminLastName}`,
+      email: formData.adminEmail,
+      role: "Organization Admin",
+      status: "Active",
+      joinedAt: new Date().toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+      organization: formData.organizationName,
+      organizationId: organization.id,
+      teamId: null,
+    });
+
+    assignAdminToOrganization(
+      organization.id,
+      0,
+      `${formData.adminFirstName} ${formData.adminLastName}`,
+      formData.adminEmail
+    );
 
     setTimeout(() => {
       setIsSubmitting(false);

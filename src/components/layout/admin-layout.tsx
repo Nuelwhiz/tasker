@@ -101,7 +101,7 @@ export default function AdminLayout({
   children,
   title = "Super Admin Dashboard",
   subtitle = "Tasker Administration",
-  role = "super_admin",
+  role,
 }: AdminLayoutProps) {
   const [sidebarOpen, setSidebarOpen] =
     useState(false);
@@ -112,7 +112,7 @@ export default function AdminLayout({
   const [notificationsList, setNotificationsList] =
     useState<Notification[]>([]);
 
-  const currentRole = roleDetails[role];
+  const currentRole = role ? roleDetails[role] : null;
 
   /*
    * Check for meeting notifications.
@@ -421,7 +421,7 @@ export default function AdminLayout({
                           </p>
 
                           <p className="mt-1 text-xs text-muted-foreground">
-                            You're all caught up.
+                            You&rsquo;re all caught up.
                           </p>
                         </div>
                       )}
@@ -444,16 +444,16 @@ export default function AdminLayout({
             {/* Profile */}
             <div className="hidden h-10 items-center gap-3 rounded-xl border border-border bg-card px-3 sm:flex">
               <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                {currentRole.initials}
+                {currentRole?.initials ?? "??"}
               </div>
 
               <div className="hidden md:block">
                 <p className="text-xs font-semibold">
-                  {currentRole.name}
+                  {currentRole?.name ?? "User"}
                 </p>
 
                 <p className="text-[11px] text-muted-foreground">
-                  {currentRole.description}
+                  {currentRole?.description ?? ""}
                 </p>
               </div>
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { Search, UserMinus, UserPlus, Users } from "lucide-react";
 
 import AdminLayout from "@/components/layout/admin-layout";
@@ -10,93 +9,97 @@ import {
   assignUserToTeam,
   getAvailableTeamMembers,
   getTeamMembers,
-  getUsers,
   removeUserFromTeam,
 } from "@/lib/services/user-service";
+import { getCurrentUser } from "@/lib/auth";
 import type { Team } from "@/lib/mock-data/teams";
 import type { User } from "@/lib/mock-data/users";
 
-const CURRENT_USER_ID = 2;
-const ORGANIZATION_ID = 1;
-
 export default function TeamLeadMembers() {
-  const [, setTeams] = useState<Team[]>([]);
+  const currentUser = getCurrentUser();
+  const organizationId = currentUser?.organizationId ?? 1;
+  const currentUserId = currentUser?.id ?? 0;
+
   const [myTeam, setMyTeam] = useState<Team | null>(null);
   const [teamMembers, setTeamMembers] = useState<User[]>([]);
   const [availableMembers, setAvailableMembers] = useState<User[]>([]);
   const [search, setSearch] = useState("");
   const [showAddMember, setShowAddMember] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<number | null>(null);
 
   useEffect(() => {
     async function loadData() {
       try {
-        setLoading(true);
-        const [organizationTeams] = await Promise.all([
-          getTeams(ORGANIZATION_ID),
-          getUsers(ORGANIZATION_ID),
-        ]);
-
-        setTeams(organizationTeams);
+        const organizationTeams = await getTeams(organizationId);
 
         const myTeamData = organizationTeams.find(
-          (team) => team.teamLeadId === CURRENT_USER_ID
+          (team) => team.teamLeadId === currentUserId
         );
         setMyTeam(myTeamData ?? null);
 
         if (myTeamData) {
           const [members, available] = await Promise.all([
-            getTeamMembers(ORGANIZATION_ID, myTeamData.id),
-            getAvailableTeamMembers(ORGANIZATION_ID, myTeamData.id),
+            getTeamMembers(organizationId, myTeamData.id),
+            getAvailableTeamMembers(organizationId, myTeamData.id),
           ]);
           setTeamMembers(members);
           setAvailableMembers(available);
         }
       } catch (error) {
         console.error("Failed to load team members:", error);
-      } finally {
-        setLoading(false);
       }
     }
 
     loadData();
-  }, []);
+  }, [organizationId, currentUserId]);
 
-  const refreshMembers = async () => {
+  const handleAssignMember = async (userId: number) => {
     if (!myTeam) return;
-    const [members, available] = await Promise.all([
-      getTeamMembers(ORGANIZATION_ID, myTeam.id),
-      getAvailableTeamMembers(ORGANIZATION_ID, myTeam.id),
-    ]);
-    setTeamMembers(members);
-    setAvailableMembers(available);
-  };
 
-  const handleAddMember = async (userId: number) => {
-    if (!myTeam) return;
+    setActionLoading(userId);
+
     try {
-      setActionLoading(userId);
-      const updatedUser = await assignUserToTeam(
-        userId,
-        ORGANIZATION_ID,
-        myTeam.id
+      await assignUserToTeam(userId, organizationId, myTeam.id);
+
+      setTeamMembers((prev) => {
+        const user = prev.find((u) => u.id === userId);
+        if (user) {
+          return prev.map((u) =>
+            u.id === userId ? { ...u, teamId: myTeam.id } : u
+          );
+        }
+        return prev;
+      });
+
+      setAvailableMembers((prev) =>
+        prev.filter((u) => u.id !== userId)
       );
-      if (!updatedUser) return;
-      await refreshMembers();
     } catch (error) {
-      console.error("Failed to add member:", error);
+      console.error("Failed to assign member:", error);
     } finally {
       setActionLoading(null);
     }
   };
 
   const handleRemoveMember = async (userId: number) => {
+    setActionLoading(userId);
+
     try {
-      setActionLoading(userId);
-      const updatedUser = await removeUserFromTeam(userId, ORGANIZATION_ID);
-      if (!updatedUser) return;
-      await refreshMembers();
+      await removeUserFromTeam(userId, organizationId);
+
+      setTeamMembers((prev) =>
+        prev.map((u) =>
+          u.id === userId ? { ...u, teamId: null } : u
+        )
+      );
+
+      setAvailableMembers((prev) => {
+        const user = teamMembers.find((u) => u.id === userId);
+        if (user) {
+          return [...prev, user];
+        }
+        return prev;
+      });
     } catch (error) {
       console.error("Failed to remove member:", error);
     } finally {
@@ -104,24 +107,22 @@ export default function TeamLeadMembers() {
     }
   };
 
-  const filteredAvailableMembers = availableMembers.filter((user) => {
-    const searchTerm = search.toLowerCase();
+  if (!currentUser) {
     return (
-      user.name.toLowerCase().includes(searchTerm) ||
-      user.email.toLowerCase().includes(searchTerm)
-    );
-  });
+      <AdminLayout
+        title="Team Members"
+        subtitle="Member Management"
+      >
+        <div className="flex min-h-100 flex-col items-center justify-center text-center">
+          <Users className="h-12 w-12 text-muted-foreground/40" />
 
-  if (loading) {
-    return (
-      <AdminLayout title="My Team Members" subtitle="Team Management" role="team_lead">
-        <div className="space-y-6">
-          <div className="h-24 animate-pulse rounded-xl bg-muted" />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="h-32 animate-pulse rounded-xl bg-muted" />
-            <div className="h-32 animate-pulse rounded-xl bg-muted" />
-          </div>
-          <div className="h-96 animate-pulse rounded-xl bg-muted" />
+          <h2 className="mt-4 text-xl font-bold">
+            Not authenticated
+          </h2>
+
+          <p className="mt-2 text-sm text-muted-foreground">
+            Please sign in to manage your team members.
+          </p>
         </div>
       </AdminLayout>
     );
@@ -129,211 +130,212 @@ export default function TeamLeadMembers() {
 
   if (!myTeam) {
     return (
-      <AdminLayout title="My Team Members" subtitle="Team Management" role="team_lead">
-        <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-          <Users className="mx-auto h-12 w-12 text-muted-foreground/50" />
-          <h2 className="mt-4 text-xl font-bold">No team assigned</h2>
+      <AdminLayout
+        title="Team Members"
+        subtitle="Member Management"
+      >
+        <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center">
+          <Users className="mx-auto h-12 w-12 text-muted-foreground" />
+
+          <h3 className="mt-4 font-medium">
+            No team assigned
+          </h3>
+
           <p className="mt-2 text-sm text-muted-foreground">
-            You are not currently assigned as a team lead for any team.
+            You have not been assigned as a team lead yet.
+            Please contact your organization administrator.
           </p>
-          <Link
-            href="/team"
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
-          >
-            Back to Dashboard
-          </Link>
         </div>
       </AdminLayout>
     );
   }
 
+  const filteredAvailable = availableMembers.filter((member) =>
+    member.name.toLowerCase().includes(search.toLowerCase()) ||
+    member.email.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
     <AdminLayout
-      title="My Team Members"
-      subtitle={`${myTeam.name} · Team Management`}
+      title="Team Members"
+      subtitle={`Managing members of ${myTeam.name}`}
       role="team_lead"
     >
-      <div className="space-y-8">
+      <div className="space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <Link
-              href="/team"
-              className="text-sm font-medium text-muted-foreground transition hover:text-foreground"
-            >
-              ← Back to Dashboard
-            </Link>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-              Team Members
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span>Team</span>
+
+              <span className="text-foreground">
+                Members
+              </span>
+            </div>
+
+            <h2 className="mt-2 text-2xl font-bold">
+              {myTeam.name}
             </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Manage members assigned to {myTeam.name}.
+
+            <p className="mt-1 text-sm text-muted-foreground">
+              {teamMembers.length} members assigned to this team.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowAddMember((value) => !value)}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
-          >
-            <UserPlus className="h-4 w-4" />
-            {showAddMember ? "Close" : "Add Member"}
-          </button>
+
+          <div className="flex flex-col sm:flex-row gap-3">
+            <button
+              onClick={() => setShowAddMember(true)}
+              disabled={showAddMember}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <UserPlus className="h-4 w-4" />
+              Add Member
+            </button>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-border bg-card">
+          <div className="border-b border-border p-4">
+            <div className="relative max-w-md">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+
+              <input
+                type="text"
+                placeholder="Search available members..."
+                value={search}
+                onChange={(event) =>
+                  setSearch(event.target.value)
+                }
+                className="w-full rounded-xl border border-border bg-background py-2.5 pl-10 pr-4 text-sm outline-none transition placeholder:text-muted-foreground focus:border-primary"
+              />
+            </div>
+          </div>
+
+          <div className="divide-y divide-border p-4">
+            {teamMembers.length > 0 ? (
+              teamMembers.map((member) => (
+                <div
+                  key={member.id}
+                  className="flex items-center justify-between gap-4 p-3 hover:bg-muted/40 transition"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                      {member.name
+                        .split(" ")
+                        .map((part) => part[0])
+                        .join("")
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </div>
+
+                    <div className="min-w-0">
+                      <p className="font-semibold truncate">
+                        {member.name}
+                      </p>
+
+                      <p className="text-sm text-muted-foreground truncate">
+                        {member.email}
+                      </p>
+
+                      <p className="mt-1 text-xs text-primary">
+                        {member.role}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => handleRemoveMember(member.id)}
+                    disabled={actionLoading === member.id}
+                    className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {actionLoading === member.id ? (
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                    ) : (
+                      <UserMinus className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              ))
+            ) : (
+              <div className="p-8 text-center">
+                <Users className="mx-auto h-8 w-8 text-muted-foreground" />
+
+                <h3 className="mt-3 font-medium">
+                  No team members
+                </h3>
+
+                <p className="mt-1 text-sm text-muted-foreground">
+                  No members are currently assigned to your team.
+                </p>
+              </div>
+            )}
+          </div>
         </div>
 
         {showAddMember && (
-          <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className="text-base font-semibold text-foreground">
-                  Add Member
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Select an organization member to assign to this team.
-                </p>
-              </div>
-              <div className="relative w-full sm:w-72">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search members..."
-                  className="h-10 w-full rounded-lg border border-border bg-background pl-9 pr-4 text-sm outline-none transition placeholder:text-muted-foreground focus:border-primary"
-                />
-              </div>
+          <div className="rounded-2xl border border-border bg-card p-6">
+            <div className="mb-4">
+              <h3 className="font-semibold">Add Member to Team</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Select a member from your organization to add to this team.
+              </p>
             </div>
-            <div className="mt-5 divide-y divide-border rounded-lg border border-border">
-              {filteredAvailableMembers.length > 0 ? (
-                filteredAvailableMembers.map((user) => (
+
+            <div className="space-y-3">
+              {filteredAvailable.length > 0 ? (
+                filteredAvailable.map((member) => (
                   <div
-                    key={user.id}
-                    className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+                    key={member.id}
+                    className="flex items-center justify-between gap-4 p-3 hover:bg-muted/40 transition cursor-pointer"
+                    onClick={() => handleAssignMember(member.id)}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-                        {getInitials(user.name)}
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                        {member.name
+                          .split(" ")
+                          .map((part) => part[0])
+                          .join("")
+                          .slice(0, 2)
+                          .toUpperCase()}
                       </div>
-                      <div>
-                        <p className="text-sm font-medium text-foreground">
-                          {user.name}
+
+                      <div className="min-w-0">
+                        <p className="font-semibold truncate">
+                          {member.name}
                         </p>
-                        <p className="text-xs text-muted-foreground">
-                          {user.email}
+
+                        <p className="text-sm text-muted-foreground truncate">
+                          {member.email}
+                        </p>
+
+                        <p className="mt-1 text-xs text-primary">
+                          {member.role}
                         </p>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      disabled={actionLoading === user.id}
-                      onClick={() => handleAddMember(user.id)}
-                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <UserPlus className="h-4 w-4" />
-                      {actionLoading === user.id ? "Adding..." : "Add"}
-                    </button>
+
+                    <UserPlus className="h-4 w-4 text-primary" />
                   </div>
                 ))
               ) : (
                 <div className="p-8 text-center">
-                  <Users className="mx-auto h-8 w-8 text-muted-foreground" />
-                  <p className="mt-3 text-sm font-medium text-foreground">
-                    No available members
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    No organization members match your search.
+                  <p className="text-sm text-muted-foreground">
+                    No available members found.
                   </p>
                 </div>
               )}
             </div>
+
+            <div className="mt-6 flex justify-end">
+              <button
+                onClick={() => setShowAddMember(false)}
+                className="rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         )}
-
-        <div className="rounded-xl border border-border bg-card shadow-sm">
-          <div className="border-b border-border p-5">
-            <h2 className="text-base font-semibold text-foreground">
-              Current Members
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              People currently assigned to the {myTeam.name} team.
-            </p>
-          </div>
-          {teamMembers.length > 0 ? (
-            <div className="divide-y divide-border">
-              {teamMembers.map((user) => (
-                <div
-                  key={user.id}
-                  className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-                      {getInitials(user.name)}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-medium text-foreground">
-                          {user.name}
-                        </p>
-                        {user.id === myTeam.teamLeadId && (
-                          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-                            Team Lead
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                        {user.email}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span
-                      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
-                        user.status === "Active"
-                          ? "bg-success/10 text-success"
-                          : user.status === "Pending"
-                            ? "bg-warning/10 text-warning"
-                            : "bg-muted text-muted-foreground"
-                      }`}
-                    >
-                      {user.status}
-                    </span>
-                    {user.id !== myTeam.teamLeadId && (
-                      <button
-                        type="button"
-                        disabled={actionLoading === user.id}
-                        onClick={() => handleRemoveMember(user.id)}
-                        className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-destructive transition hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        <UserMinus className="h-4 w-4" />
-                        <span className="hidden sm:inline">
-                          {actionLoading === user.id ? "Removing..." : "Remove"}
-                        </span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="p-10 text-center">
-              <Users className="mx-auto h-10 w-10 text-muted-foreground" />
-              <h3 className="mt-3 text-sm font-semibold text-foreground">
-                No members yet
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Add members to start building this team.
-              </p>
-            </div>
-          )}
-        </div>
       </div>
     </AdminLayout>
   );
-}
-
-function getInitials(name: string) {
-  return name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 }

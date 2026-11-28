@@ -13,15 +13,16 @@ import {
 import AdminLayout from "@/components/layout/admin-layout";
 import { getOrganization } from "@/lib/services/organization-service";
 import { getTeams } from "@/lib/services/team-service";
-import { getUsers } from "@/lib/services/user-service";
-
+import { getUsersByOrganization as getUsers } from "@/lib/services/user-service";
+import { getCurrentUser } from "@/lib/auth";
 import type { Organization } from "@/lib/mock-data/organizations";
 import type { Team } from "@/lib/mock-data/teams";
 import type { User } from "@/lib/mock-data/users";
 
-const ORGANIZATION_ID = 1;
-
 export default function OrganizationTeamsPage() {
+  const currentUser = getCurrentUser();
+  const organizationId = currentUser?.organizationId ?? 1;
+
   const [organization, setOrganization] =
     useState<Organization | null>(null);
 
@@ -36,31 +37,23 @@ export default function OrganizationTeamsPage() {
   useEffect(() => {
     async function loadTeamsPage() {
       try {
-        const [
-          organizationData,
-          teamsData,
-          usersData,
-        ] = await Promise.all([
-          getOrganization(ORGANIZATION_ID),
-          getTeams(ORGANIZATION_ID),
-          getUsers(ORGANIZATION_ID),
-        ]);
+        const [organizationData, teamData, userData] =
+          await Promise.all([
+            getOrganization(organizationId),
+            getTeams(organizationId),
+            getUsers(organizationId),
+          ]);
 
         setOrganization(organizationData);
-        setOrganizationTeams(teamsData);
-        setOrganizationUsers(usersData);
-      } catch (error) {
-        console.error(
-          "Failed to load organization teams:",
-          error
-        );
+        setOrganizationTeams(teamData);
+        setOrganizationUsers(userData);
       } finally {
         setIsLoading(false);
       }
     }
 
     loadTeamsPage();
-  }, []);
+  }, [organizationId]);
 
   const totalTeams = organizationTeams.length;
 
@@ -73,13 +66,13 @@ export default function OrganizationTeamsPage() {
   ).length;
 
   const unassignedMembers = organizationUsers.filter(
-    (user) => user.teamId === null
+    (user) =>
+      user.teamId === null &&
+      user.role !== "Organization Admin"
   ).length;
 
   const getTeamLeadName = (teamLeadId: number | null) => {
-    if (!teamLeadId) {
-      return "No team lead";
-    }
+    if (!teamLeadId) return "No team lead";
 
     const teamLead = organizationUsers.find(
       (user) => user.id === teamLeadId
@@ -94,6 +87,27 @@ export default function OrganizationTeamsPage() {
     ).length;
   };
 
+  if (!currentUser) {
+    return (
+      <AdminLayout
+        title="Teams"
+        subtitle="Team Management"
+      >
+        <div className="flex min-h-100 flex-col items-center justify-center text-center">
+          <UsersRound className="h-12 w-12 text-muted-foreground/40" />
+
+          <h2 className="mt-4 text-xl font-bold">
+            Not authenticated
+          </h2>
+
+          <p className="mt-2 text-sm text-muted-foreground">
+            Please sign in to access your teams.
+          </p>
+        </div>
+      </AdminLayout>
+    );
+  }
+
   return (
     <AdminLayout
       title="Teams"
@@ -105,12 +119,11 @@ export default function OrganizationTeamsPage() {
       role="organization_admin"
     >
       <div className="space-y-8">
-        {/* Header */}
         <section>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-sm font-medium text-primary">
-                {organization?.name ?? "Organization"} overview
+                {organization?.name ?? "Organization"} teams
               </p>
 
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
@@ -133,38 +146,36 @@ export default function OrganizationTeamsPage() {
           </div>
         </section>
 
-        {/* Stats */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <DashboardCard
             title="Total Teams"
-            value={totalTeams.toString()}
+            value={isLoading ? "—" : totalTeams.toString()}
             description="Teams in your organization"
             icon={UsersRound}
           />
 
           <DashboardCard
             title="Active Teams"
-            value={activeTeams.toString()}
+            value={isLoading ? "—" : activeTeams.toString()}
             description="Currently active teams"
             icon={CheckCircle2}
           />
 
           <DashboardCard
             title="Assigned Members"
-            value={assignedMembers.toString()}
+            value={isLoading ? "—" : assignedMembers.toString()}
             description="Members assigned to teams"
             icon={Users}
           />
 
           <DashboardCard
             title="Unassigned Members"
-            value={unassignedMembers.toString()}
+            value={isLoading ? "—" : unassignedMembers.toString()}
             description="Members without a team"
             icon={UserRound}
           />
         </section>
 
-        {/* Teams */}
         <section>
           <div className="mb-4">
             <h3 className="text-lg font-bold">
@@ -178,11 +189,34 @@ export default function OrganizationTeamsPage() {
 
           {isLoading ? (
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {[1, 2, 3].map((item) => (
+              {Array.from({ length: 3 }).map((_, index) => (
                 <div
-                  key={item}
-                  className="h-64 animate-pulse rounded-2xl border border-border bg-card"
-                />
+                  key={index}
+                  className="animate-pulse rounded-2xl border border-border bg-card p-5"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="h-11 w-11 rounded-xl bg-muted" />
+
+                      <div>
+                        <div className="h-4 w-24 rounded bg-muted" />
+                        <div className="mt-2 h-3 w-14 rounded bg-muted" />
+                      </div>
+                    </div>
+
+                    <div className="h-5 w-5 rounded bg-muted" />
+                  </div>
+
+                  <div className="mt-5 h-4 w-full rounded bg-muted" />
+                  <div className="mt-2 h-4 w-3/4 rounded bg-muted" />
+
+                  <div className="mt-5 space-y-3 border-t border-border pt-4">
+                    <div className="h-4 w-full rounded bg-muted" />
+                    <div className="h-4 w-full rounded bg-muted" />
+                  </div>
+
+                  <div className="mt-5 h-4 w-full rounded bg-muted" />
+                </div>
               ))}
             </div>
           ) : organizationTeams.length === 0 ? (
@@ -212,9 +246,7 @@ export default function OrganizationTeamsPage() {
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {organizationTeams.map((team) => {
                 const memberCount = getMemberCount(team.id);
-                const teamLeadName = getTeamLeadName(
-                  team.teamLeadId
-                );
+                const teamLeadName = getTeamLeadName(team.teamLeadId);
 
                 return (
                   <Link
@@ -222,7 +254,6 @@ export default function OrganizationTeamsPage() {
                     href={`/organization/teams/${team.id}`}
                     className="group rounded-2xl border border-border bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
                   >
-                    {/* Team Header */}
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex min-w-0 items-center gap-3">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -257,12 +288,10 @@ export default function OrganizationTeamsPage() {
                       <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 group-hover:text-primary" />
                     </div>
 
-                    {/* Description */}
                     <p className="mt-5 line-clamp-2 text-sm leading-6 text-muted-foreground">
                       {team.description}
                     </p>
 
-                    {/* Team Details */}
                     <div className="mt-5 space-y-3 border-t border-border pt-4">
                       <div className="flex items-center justify-between gap-4">
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -287,7 +316,6 @@ export default function OrganizationTeamsPage() {
                       </div>
                     </div>
 
-                    {/* Footer */}
                     <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
                       <span className="text-xs text-muted-foreground">
                         Created {team.createdAt}
@@ -307,8 +335,6 @@ export default function OrganizationTeamsPage() {
     </AdminLayout>
   );
 }
-
-/* ---------------- Components ---------------- */
 
 function DashboardCard({
   title,

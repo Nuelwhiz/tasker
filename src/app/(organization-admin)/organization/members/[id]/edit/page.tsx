@@ -6,15 +6,16 @@ import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Save } from "lucide-react";
 
 import AdminLayout from "@/components/layout/admin-layout";
-import { getOrganization } from "@/lib/services/organization-service";
 import { getUser, updateUser } from "@/lib/services/user-service";
+import { getCurrentUser } from "@/lib/auth";
 import type { User } from "@/lib/mock-data/users";
-
-const ORGANIZATION_ID = 1;
 
 export default function EditMemberPage() {
   const params = useParams();
   const router = useRouter();
+
+  const currentUser = getCurrentUser();
+  const organizationId = currentUser?.organizationId ?? 1;
 
   const userId = Number(params.id);
 
@@ -33,14 +34,11 @@ export default function EditMemberPage() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [organization, member] = await Promise.all([
-          getOrganization(ORGANIZATION_ID),
-          getUser(userId, ORGANIZATION_ID),
-        ]);
-
-        setOrganizationName(organization?.name ?? "");
+        const member = getUser(userId, organizationId);
 
         if (member) {
+          setOrganizationName(member.organization);
+
           setUser(member);
 
           setFormData({
@@ -62,7 +60,7 @@ export default function EditMemberPage() {
     } else {
       setLoading(false);
     }
-  }, [userId]);
+    }, [userId, organizationId]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,7 +72,7 @@ export default function EditMemberPage() {
     try {
       const updatedUser = await updateUser(
         user.id,
-        ORGANIZATION_ID,
+        organizationId,
         {
           name: formData.name.trim(),
           email: formData.email.trim(),

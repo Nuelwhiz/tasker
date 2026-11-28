@@ -1,6 +1,8 @@
 "use client";
 
-import { ChevronRight, Clock3, FileText, Users } from "lucide-react";
+import {
+  ChevronRight, FileText, Users,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -11,65 +13,62 @@ import {
 
 import AdminLayout from "@/components/layout/admin-layout";
 import { getTeams } from "@/lib/services/team-service";
-import { getUsers } from "@/lib/services/user-service";
+import { getUsersByOrganization as getUsers } from "@/lib/services/user-service";
+import { getCurrentUser } from "@/lib/auth";
 import type { Team } from "@/lib/mock-data/teams";
 import type { User } from "@/lib/mock-data/users";
 
-const CURRENT_USER_ID = 3;
-const ORGANIZATION_ID = 1;
-
 export default function MemberDashboard() {
+  const currentUser = getCurrentUser();
+  const organizationId = currentUser?.organizationId ?? 1;
+  const currentUserId = currentUser?.id ?? 0;
+
   const [user, setUser] = useState<User | null>(null);
-  const [, setTeams] = useState<Team[]>([]);
   const [myTeam, setMyTeam] = useState<Team | null>(null);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadData() {
       try {
         const [organizationUsers, organizationTeams] = await Promise.all([
-          getUsers(ORGANIZATION_ID),
-          getTeams(ORGANIZATION_ID),
+          getUsers(organizationId),
+          getTeams(organizationId),
         ]);
 
-        const currentUser = organizationUsers.find(
-          (u) => u.id === CURRENT_USER_ID
+        const currentUserData = organizationUsers.find(
+          (u) => u.id === currentUserId
         );
-        setUser(currentUser ?? null);
+        setUser(currentUserData ?? null);
 
-        setTeams(organizationTeams);
-
-        if (currentUser?.teamId) {
+        if (currentUserData?.teamId) {
           const team = organizationTeams.find(
-            (t) => t.id === currentUser.teamId
+            (t) => t.id === currentUserData.teamId
           );
           setMyTeam(team ?? null);
         }
       } catch (error) {
         console.error("Failed to load member dashboard:", error);
-      } finally {
-        setLoading(false);
       }
     }
 
     loadData();
-  }, []);
+  }, [organizationId, currentUserId]);
 
-  if (loading) {
+  if (!currentUser) {
     return (
       <AdminLayout
-        title="Dashboard"
-        subtitle="Member Dashboard"
-        role="member"
+        title="Member Dashboard"
+        subtitle="Task Workspace"
       >
-        <div className="space-y-6">
-          <div className="h-5 w-28 animate-pulse rounded bg-muted" />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-28 animate-pulse rounded-2xl border border-border bg-card" />
-            ))}
-          </div>
-          <div className="h-96 animate-pulse rounded-xl border border-border bg-card" />
+        <div className="flex min-h-100 flex-col items-center justify-center text-center">
+          <UserRound className="h-12 w-12 text-muted-foreground/40" />
+
+          <h2 className="mt-4 text-xl font-bold">
+            Not authenticated
+          </h2>
+
+          <p className="mt-2 text-sm text-muted-foreground">
+            Please sign in to access your member dashboard.
+          </p>
         </div>
       </AdminLayout>
     );
@@ -77,165 +76,167 @@ export default function MemberDashboard() {
 
   return (
     <AdminLayout
-      title="Dashboard"
-      subtitle={user ? `${user.organization} · Member` : "Member Dashboard"}
+      title="Member Dashboard"
+      subtitle={myTeam ? `Member of ${myTeam.name}` : "No team assigned"}
       role="member"
     >
       <div className="space-y-8">
-        {!user ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center">
-            <UserRound className="mx-auto h-12 w-12 text-muted-foreground/50" />
-            <h3 className="mt-4 font-semibold">Account not found</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Unable to load your account information.
-            </p>
+        <section>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-sm font-medium text-primary">
+                Workspace overview
+              </p>
+
+              <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+                {user?.name ?? currentUser.name}
+              </h2>
+
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
+                View your tasks, team information, and account settings.
+              </p>
+            </div>
+
+            <Link
+              href="/member/tasks"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+            >
+              <FileText className="h-4 w-4" />
+              View Tasks
+            </Link>
           </div>
-        ) : (
-          <>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-sm font-medium text-primary">
-                  Welcome back
-                </p>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-                  {user.name}
-                </h2>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground sm:text-base">
-                  {myTeam ? `You are part of the ${myTeam.name} team.` : "You are not currently assigned to a team."}
-                </p>
-              </div>
-              {myTeam && (
-                <Link
-                  href={`/organization/teams/${myTeam.id}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
-                >
-                  <Users className="h-4 w-4" />
-                  View Team
-                </Link>
-              )}
+        </section>
+
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <DashboardCard
+            title="Role"
+            value={user?.role ?? currentUser.memberRole}
+            description="Your organization role"
+            icon={UserRound}
+          />
+
+          <DashboardCard
+            title="Organization"
+            value={user?.organization ?? currentUser.organization ?? "—"}
+            description="Your organization"
+            icon={CalendarDays}
+          />
+
+          <DashboardCard
+            title="Team"
+            value={myTeam?.name ?? "Unassigned"}
+            description="Your assigned team"
+            icon={Users}
+          />
+
+          <DashboardCard
+            title="Status"
+            value={user?.status ?? "Active"}
+            description="Account status"
+            icon={CheckCircle2}
+          />
+        </section>
+
+        {myTeam ? (
+          <section>
+            <div className="mb-4">
+              <h3 className="text-lg font-bold">
+                Your team
+              </h3>
+
+              <p className="mt-1 text-sm text-muted-foreground">
+                View information about your assigned team.
+              </p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <StatCard
-                icon={UserRound}
-                label="Role"
-                value={user.role}
-              />
-              <StatCard
-                icon={Users}
-                label="Team"
-                value={myTeam?.name ?? "Not assigned"}
-              />
-              <StatCard
-                icon={CalendarDays}
-                label="Joined"
-                value={user.joinedAt}
-              />
-              <StatCard
-                icon={CheckCircle2}
-                label="Status"
-                value={user.status}
-              />
-            </div>
-
-            <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <FileText className="h-5 w-5" />
+            <div className="rounded-2xl border border-border bg-card p-6">
+              <div className="flex items-center gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                  {myTeam.name
+                    .split(" ")
+                    .map((part) => part[0])
+                    .join("")
+                    .slice(0, 2)
+                    .toUpperCase()}
                 </div>
+
                 <div>
-                  <h3 className="font-semibold">Quick Actions</h3>
+                  <p className="font-semibold">
+                    {myTeam.name}
+                  </p>
+
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Access your most used features.
+                    {myTeam.description}
                   </p>
                 </div>
               </div>
-              <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                <QuickAction
+
+              <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
+                <span className="text-sm text-muted-foreground">
+                  Team ID: #{myTeam.id}
+                </span>
+
+                <Link
                   href="/member/tasks"
-                  icon={Clock3}
-                  label="My Tasks"
-                  description="View your assigned tasks"
-                />
-                <QuickAction
-                  href="/organization/meetings"
-                  icon={CalendarDays}
-                  label="Meetings"
-                  description="View upcoming meetings"
-                />
-                {myTeam && (
-                  <QuickAction
-                    href={`/organization/teams/${myTeam.id}`}
-                    icon={Users}
-                    label="My Team"
-                    description="View team details"
-                  />
-                )}
-                <QuickAction
-                  href="/member/settings"
-                  icon={FileText}
-                  label="Settings"
-                  description="Manage account settings"
-                />
+                  className="text-sm font-semibold text-primary hover:underline"
+                >
+                  View my tasks
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
               </div>
-            </section>
-          </>
+            </div>
+          </section>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center">
+            <UserRound className="mx-auto h-12 w-12 text-muted-foreground" />
+
+            <h3 className="mt-4 font-medium">
+              No team assigned
+            </h3>
+
+            <p className="mt-2 text-sm text-muted-foreground">
+              You have not been assigned to a team yet.
+              Please contact your organization administrator.
+            </p>
+          </div>
         )}
       </div>
     </AdminLayout>
   );
 }
 
-function StatCard({
-  icon: Icon,
-  label,
+function DashboardCard({
+  title,
   value,
+  description,
+  icon: Icon,
 }: {
-  icon: React.ElementType;
-  label: string;
+  title: string;
   value: string;
+  description: string;
+  icon: React.ElementType;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-5">
+    <div className="rounded-2xl border border-border bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm text-muted-foreground">{label}</p>
-          <p className="mt-2 text-2xl font-bold tracking-tight">{value}</p>
-        </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <Icon className="h-5 w-5" />
-        </div>
-      </div>
-    </div>
-  );
-}
+          <p className="text-sm text-muted-foreground">
+            {title}
+          </p>
 
-function QuickAction({
-  href,
-  icon: Icon,
-  label,
-  description,
-}: {
-  href: string;
-  icon: React.ElementType;
-  label: string;
-  description: string;
-}) {
-  return (
-    <Link
-      href={href}
-      className="group rounded-xl border border-border bg-card p-5 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm"
-    >
-      <div className="flex items-center justify-between">
+          <p className="mt-2 text-3xl font-bold tracking-tight">
+            {value}
+          </p>
+        </div>
+
         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <Icon className="h-5 w-5" />
         </div>
-        <ChevronRight className="h-5 w-5 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-primary" />
       </div>
-      <h4 className="mt-5 font-semibold">{label}</h4>
-      <p className="mt-2 text-sm leading-6 text-muted-foreground">
+
+      <p className="mt-4 text-xs text-muted-foreground">
         {description}
       </p>
-    </Link>
+    </div>
   );
 }

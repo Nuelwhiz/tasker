@@ -7,7 +7,7 @@ import { CheckCircle2, Eye, EyeOff, LockKeyhole } from "lucide-react";
 import { TaskerLogo } from "@/components/layout/tasker-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { createUser } from "@/lib/services/user-service";
-import { setCurrentUser } from "@/lib/auth";
+import { setCurrentUser, memberRoleToUserRole } from "@/lib/auth";
 import type { User } from "@/lib/mock-data/users";
 
 export default function SetPasswordPage() {
@@ -107,7 +107,8 @@ export default function SetPasswordPage() {
         id: newUser.id,
         name: newUser.name,
         email: newUser.email,
-        role: newUser.role,
+        role: memberRoleToUserRole(newUser.role),
+        memberRole: newUser.role,
         organizationId: newUser.organizationId,
         organization: newUser.organization,
         teamId: newUser.teamId,
@@ -117,11 +118,11 @@ export default function SetPasswordPage() {
         id: newUser.id,
         name: newUser.name,
         email: newUser.email,
-        role: newUser.role === "Organization Admin"
-          ? "organization_admin"
-          : newUser.role === "Team Lead"
-            ? "team_lead"
-            : "member",
+        role: memberRoleToUserRole(newUser.role),
+        memberRole: newUser.role,
+        organizationId: newUser.organizationId,
+        organization: newUser.organization,
+        teamId: newUser.teamId,
       })}; path=/; max-age=86400`;
 
       setSuccess(true);

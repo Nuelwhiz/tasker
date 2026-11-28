@@ -16,7 +16,7 @@ import {
 import AdminLayout from "@/components/layout/admin-layout";
 import { getOrganization } from "@/lib/services/organization-service";
 import { getTeam } from "@/lib/services/team-service";
-import { getUsers } from "@/lib/services/user-service";
+import { getUsersByOrganization as getUsers } from "@/lib/services/user-service";
 import type { Organization } from "@/lib/mock-data/organizations";
 import type { Team } from "@/lib/mock-data/teams";
 import type { User } from "@/lib/mock-data/users";

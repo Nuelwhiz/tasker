@@ -14,9 +14,7 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { TaskerLogo } from "@/components/layout/tasker-logo";
-import { getUsers } from "@/lib/users";
-import { setCurrentUser } from "@/lib/auth";
-import type { User } from "@/lib/mock-data/users";
+import { authenticateUser } from "@/lib/users";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -42,47 +40,19 @@ export default function LoginPage() {
     try {
       await new Promise((resolve) => setTimeout(resolve, 1200));
 
-      const allUsers = getUsers();
-      const user = allUsers.find((u) => u.email === email.trim());
+      const result = await authenticateUser(email.trim(), password);
 
-      if (!user) {
+      if (!result) {
         setError("Invalid email or password.");
         return;
       }
-
-      setCurrentUser({
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        organizationId: user.organizationId,
-        organization: user.organization,
-        teamId: user.teamId,
-      });
-
-      document.cookie = `tasker-user=${JSON.stringify({
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role === "Organization Admin"
-          ? "organization_admin"
-          : user.role === "Team Lead"
-            ? "team_lead"
-            : "member",
-      })}; path=/; max-age=86400`;
 
       const callbackUrl = searchParams.get("callbackUrl") || "/";
 
       if (callbackUrl && callbackUrl !== "/") {
         router.push(callbackUrl);
       } else {
-        const roleDashboard =
-          user.role === "Organization Admin"
-            ? "/organization"
-            : user.role === "Team Lead"
-              ? "/team"
-              : "/member";
-        router.push(roleDashboard);
+        router.push(result.redirectTo);
       }
     } catch {
       setError("Unable to sign in. Please try again.");
@@ -98,7 +68,6 @@ export default function LoginPage() {
       </div>
 
       <div className="grid min-h-screen lg:grid-cols-2">
-        {/* Left side */}
         <section className="relative hidden overflow-hidden bg-primary lg:flex">
           <div className="absolute inset-0">
             <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
@@ -145,10 +114,8 @@ export default function LoginPage() {
           </div>
         </section>
 
-        {/* Right side */}
         <section className="flex min-h-screen items-center justify-center px-5 py-12 sm:px-8">
           <div className="w-full max-w-md">
-            {/* Mobile logo */}
             <div className="mb-12 flex items-center justify-between lg:hidden">
               <TaskerLogo />
               <ThemeToggle />
@@ -169,7 +136,6 @@ export default function LoginPage() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Email */}
               <div>
                 <label
                   htmlFor="email"
@@ -193,7 +159,6 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              {/* Password */}
               <div>
                 <div className="mb-2 flex items-center justify-between">
                   <label
@@ -241,7 +206,6 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              {/* Remember me */}
               <label className="flex cursor-pointer items-center gap-3">
                 <input
                   type="checkbox"
@@ -255,14 +219,12 @@ export default function LoginPage() {
                 </span>
               </label>
 
-              {/* Error */}
               {error && (
                 <div className="rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger">
                   {error}
                 </div>
               )}
 
-              {/* Submit */}
               <button
                 type="submit"
                 disabled={isLoading}
@@ -305,10 +267,10 @@ export default function LoginPage() {
               </Link>
             </div>
 
-              <p className="mt-7 text-center text-xs leading-5 text-muted-foreground">
-                Need help accessing your account? Contact your organization
-                administrator.
-              </p>
+            <p className="mt-7 text-center text-xs leading-5 text-muted-foreground">
+              Need help accessing your account? Contact your organization
+              administrator.
+            </p>
           </div>
         </section>
       </div>
