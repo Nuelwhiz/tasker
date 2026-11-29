@@ -123,7 +123,7 @@ export default function TeamLeadDashboard() {
 
           <DashboardCard
             title="Organization"
-            value={currentUser?.organization ?? "—"}
+            value="Tasker Platform"
             description="Your organization"
             icon={CalendarDays}
           />

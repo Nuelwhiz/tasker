@@ -68,7 +68,7 @@ export default function MemberDashboard() {
               </p>
 
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-                {user?.name ?? currentUser?.name}
+                {user?.name ?? "Member"}
               </h2>
 
               <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
@@ -89,14 +89,14 @@ export default function MemberDashboard() {
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <DashboardCard
             title="Role"
-            value={user?.role ?? currentUser?.memberRole ?? "Member"}
+            value={user?.role ?? "Member"}
             description="Your organization role"
             icon={UserRound}
           />
 
           <DashboardCard
             title="Organization"
-            value={user?.organization ?? currentUser?.organization ?? "—"}
+            value={user?.organization ?? "—"}
             description="Your organization"
             icon={CalendarDays}
           />

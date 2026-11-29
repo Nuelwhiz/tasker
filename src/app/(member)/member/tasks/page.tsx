@@ -4,7 +4,6 @@ import Link from "next/link";
 import { CalendarDays, CheckCircle2, Clock3, FileText, Users } from "lucide-react";
 
 import AdminLayout from "@/components/layout/admin-layout";
-import { getCurrentUser } from "@/lib/auth";
 
 const tasks = [
   {
@@ -34,12 +33,10 @@ const tasks = [
 ];
 
 export default function MemberTasks() {
-  const currentUser = getCurrentUser();
-
   return (
     <AdminLayout
       title="My Tasks"
-      subtitle={currentUser ? `Tasks for ${currentUser.name}` : "Task Management"}
+      subtitle="Task Management"
       role="member"
     >
       <div className="space-y-8">
