@@ -107,27 +107,6 @@ export default function TeamLeadMembers() {
     }
   };
 
-  if (!currentUser) {
-    return (
-      <AdminLayout
-        title="Team Members"
-        subtitle="Member Management"
-      >
-        <div className="flex min-h-100 flex-col items-center justify-center text-center">
-          <Users className="h-12 w-12 text-muted-foreground/40" />
-
-          <h2 className="mt-4 text-xl font-bold">
-            Not authenticated
-          </h2>
-
-          <p className="mt-2 text-sm text-muted-foreground">
-            Please sign in to manage your team members.
-          </p>
-        </div>
-      </AdminLayout>
-    );
-  }
-
   if (!myTeam) {
     return (
       <AdminLayout

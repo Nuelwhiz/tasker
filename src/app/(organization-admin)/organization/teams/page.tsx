@@ -87,27 +87,6 @@ export default function OrganizationTeamsPage() {
     ).length;
   };
 
-  if (!currentUser) {
-    return (
-      <AdminLayout
-        title="Teams"
-        subtitle="Team Management"
-      >
-        <div className="flex min-h-100 flex-col items-center justify-center text-center">
-          <UsersRound className="h-12 w-12 text-muted-foreground/40" />
-
-          <h2 className="mt-4 text-xl font-bold">
-            Not authenticated
-          </h2>
-
-          <p className="mt-2 text-sm text-muted-foreground">
-            Please sign in to access your teams.
-          </p>
-        </div>
-      </AdminLayout>
-    );
-  }
-
   return (
     <AdminLayout
       title="Teams"

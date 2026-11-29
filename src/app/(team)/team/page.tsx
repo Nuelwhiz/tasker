@@ -63,27 +63,6 @@ export default function TeamLeadDashboard() {
     (member) => member.status === "Pending"
   ).length;
 
-  if (!currentUser) {
-    return (
-      <AdminLayout
-        title="Team Dashboard"
-        subtitle="Team Management"
-      >
-        <div className="flex min-h-100 flex-col items-center justify-center text-center">
-          <Users className="h-12 w-12 text-muted-foreground/40" />
-
-          <h2 className="mt-4 text-xl font-bold">
-            Not authenticated
-          </h2>
-
-          <p className="mt-2 text-sm text-muted-foreground">
-            Please sign in to access your team dashboard.
-          </p>
-        </div>
-      </AdminLayout>
-    );
-  }
-
   return (
     <AdminLayout
       title="Team Dashboard"
@@ -144,7 +123,7 @@ export default function TeamLeadDashboard() {
 
           <DashboardCard
             title="Organization"
-            value={currentUser.organization ?? "—"}
+            value={currentUser?.organization ?? "—"}
             description="Your organization"
             icon={CalendarDays}
           />

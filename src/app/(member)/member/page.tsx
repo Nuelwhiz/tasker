@@ -53,27 +53,6 @@ export default function MemberDashboard() {
     loadData();
   }, [organizationId, currentUserId]);
 
-  if (!currentUser) {
-    return (
-      <AdminLayout
-        title="Member Dashboard"
-        subtitle="Task Workspace"
-      >
-        <div className="flex min-h-100 flex-col items-center justify-center text-center">
-          <UserRound className="h-12 w-12 text-muted-foreground/40" />
-
-          <h2 className="mt-4 text-xl font-bold">
-            Not authenticated
-          </h2>
-
-          <p className="mt-2 text-sm text-muted-foreground">
-            Please sign in to access your member dashboard.
-          </p>
-        </div>
-      </AdminLayout>
-    );
-  }
-
   return (
     <AdminLayout
       title="Member Dashboard"
@@ -89,7 +68,7 @@ export default function MemberDashboard() {
               </p>
 
               <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-                {user?.name ?? currentUser.name}
+                {user?.name ?? currentUser?.name}
               </h2>
 
               <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
@@ -110,14 +89,14 @@ export default function MemberDashboard() {
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <DashboardCard
             title="Role"
-            value={user?.role ?? currentUser.memberRole}
+            value={user?.role ?? currentUser?.memberRole ?? "Member"}
             description="Your organization role"
             icon={UserRound}
           />
 
           <DashboardCard
             title="Organization"
-            value={user?.organization ?? currentUser.organization ?? "—"}
+            value={user?.organization ?? currentUser?.organization ?? "—"}
             description="Your organization"
             icon={CalendarDays}
           />
