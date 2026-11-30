@@ -25,7 +25,7 @@ export default function SuperAdminSettings() {
               Platform Settings
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Manage Tasker platform-wide settings.
+              Manage Eltask platform-wide settings.
             </p>
           </div>
         </div>
@@ -52,7 +52,7 @@ export default function SuperAdminSettings() {
                   Platform name
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Tasker
+                  Eltask
                 </p>
               </div>
             </div>

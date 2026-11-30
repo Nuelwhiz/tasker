@@ -10,7 +10,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Tasker",
+  title: "Eltask",
   description: "Plan your work. Get things done.",
 };
 

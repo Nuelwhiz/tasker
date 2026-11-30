@@ -45,7 +45,7 @@ export default function EditOrganizationPage() {
     return (
       <AdminLayout
         title="Organization Not Found"
-        subtitle="Tasker Administration"
+        subtitle="Eltask Administration"
       >
         <div className="flex min-h-100 flex-col items-center justify-center text-center">
           <Building2 className="h-12 w-12 text-muted-foreground/40" />
@@ -334,8 +334,8 @@ export default function EditOrganizationPage() {
 
                     <p className="text-xs text-muted-foreground">
                       {isActive
-                        ? "Organization can access Tasker."
-                        : "Organization cannot access Tasker."}
+                        ? "Organization can access Eltask."
+                        : "Organization cannot access Eltask."}
                     </p>
                   </div>
                 </div>

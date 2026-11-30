@@ -11,7 +11,7 @@ import {
   Users,
 } from "lucide-react";
 
-import { TaskerLogo } from "@/components/layout/tasker-logo";
+import { EltaskLogo } from "@/components/layout/eltask-logo";
 
 export type UserRole =
   | "super_admin"
@@ -166,7 +166,7 @@ export default function AdminSidebar({
     >
       {/* Logo */}
       <div className="flex h-20 items-center border-b border-border px-6">
-        <TaskerLogo />
+        <EltaskLogo />
       </div>
 
       {/* Navigation */}

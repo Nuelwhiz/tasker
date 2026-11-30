@@ -14,7 +14,7 @@ import {
   User as UserIcon,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { TaskerLogo } from "@/components/layout/tasker-logo";
+import { EltaskLogo } from "@/components/layout/eltask-logo";
 import { createUser } from "@/lib/services/user-service";
 import { setCurrentUser, memberRoleToUserRole } from "@/lib/auth";
 import type { User } from "@/lib/mock-data/users";
@@ -126,7 +126,7 @@ export default function AcceptInvitePage() {
         teamId: newUser.teamId,
       });
 
-      document.cookie = `tasker-user=${JSON.stringify({
+      document.cookie = `eltask-user=${JSON.stringify({
         id: newUser.id,
         name: newUser.name,
         email: newUser.email,
@@ -160,7 +160,7 @@ export default function AcceptInvitePage() {
           </div>
 
           <div className="relative z-10 flex w-full flex-col justify-between p-12 xl:p-16">
-            <TaskerLogo light />
+            <EltaskLogo light />
 
             <div className="max-w-lg">
               <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-white/70">
@@ -172,7 +172,7 @@ export default function AcceptInvitePage() {
               </h1>
 
               <p className="mt-6 text-lg leading-8 text-white/75">
-                Create your Tasker account, join your organization, and start
+                Create your Eltask account, join your organization, and start
                 collaborating with your team as soon as possible.
               </p>
 
@@ -194,7 +194,7 @@ export default function AcceptInvitePage() {
             </div>
 
             <p className="text-sm text-white/50">
-              © {new Date().getFullYear()} Tasker. All rights reserved.
+              © {new Date().getFullYear()} Eltask. All rights reserved.
             </p>
           </div>
         </section>
@@ -204,7 +204,7 @@ export default function AcceptInvitePage() {
           <div className="w-full max-w-md">
             {/* Mobile logo */}
             <div className="mb-10 flex items-center justify-between lg:hidden">
-              <TaskerLogo />
+              <EltaskLogo />
               <ThemeToggle />
             </div>
 
@@ -428,7 +428,7 @@ export default function AcceptInvitePage() {
             </p>
 
             <p className="mt-5 text-center text-xs leading-5 text-muted-foreground">
-              By creating your account, you agree to Tasker&apos;s terms and
+              By creating your account, you agree to Eltask&apos;s terms and
               privacy policy.
             </p>
           </div>

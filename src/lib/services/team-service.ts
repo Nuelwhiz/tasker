@@ -1,7 +1,7 @@
 import { teams, type Team } from "@/lib/mock-data/teams";
 import { users, type User } from "@/lib/mock-data/users";
 
-const STORAGE_KEY = "tasker-teams";
+const STORAGE_KEY = "eltask-teams";
 
 function getStoredTeams(): Team[] {
   if (typeof window === "undefined") {

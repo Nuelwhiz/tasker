@@ -86,7 +86,7 @@ export default function CreateUserPage() {
   return (
     <AdminLayout
       title="Create User"
-      subtitle="Tasker Administration"
+      subtitle="Eltask Administration"
     >
       <div className="space-y-6">
         {/* Breadcrumb */}
@@ -120,7 +120,7 @@ export default function CreateUserPage() {
           </h2>
 
           <p className="mt-1 text-sm text-muted-foreground">
-            Add a new user to a Tasker organization.
+            Add a new user to an Eltask organization.
           </p>
         </div>
 

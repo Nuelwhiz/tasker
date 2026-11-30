@@ -100,7 +100,7 @@ function formatNotificationTime(
 export default function AdminLayout({
   children,
   title = "Super Admin Dashboard",
-  subtitle = "Tasker Administration",
+  subtitle = "Eltask Administration",
   role,
 }: AdminLayoutProps) {
   const [sidebarOpen, setSidebarOpen] =

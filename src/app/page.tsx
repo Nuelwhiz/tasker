@@ -72,13 +72,13 @@ const benefits = [
     icon: ShieldCheck,
     title: "Keep things simple",
     description:
-      "Tasker gives you the essentials without overwhelming you with unnecessary complexity.",
+      "Eltask gives you the essentials without overwhelming you with unnecessary complexity.",
   },
   {
     icon: Users,
     title: "Built for real work",
     description:
-      "Whether you're studying, working, freelancing, or managing projects, Tasker fits into your workflow.",
+      "Whether you're studying, working, freelancing, or managing projects, Eltask fits into your workflow.",
   },
 ];
 
@@ -93,6 +93,18 @@ export default function Home() {
 
         <div className="mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:px-8 lg:pb-28">
           <div className="mx-auto max-w-4xl text-center">
+            <div className="flex flex-col items-center mb-6">
+              <div className="relative inline-flex items-center justify-center p-2 bg-primary/10 rounded-2xl border border-primary/20 shadow-sm">
+                <img
+                  src="/eltask-logo.jpg"
+                  alt="Eltask Logo"
+                  width="64"
+                  height="64"
+                  className="rounded-xl shadow-lg"
+                />
+              </div>
+            </div>
+
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-medium text-muted-foreground shadow-sm sm:text-sm">
               <span className="h-2 w-2 rounded-full bg-success" />
               A simpler way to manage your work
@@ -104,7 +116,7 @@ export default function Home() {
             </h1>
 
             <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-              Tasker helps you organize your work, prioritize what matters,
+              Eltask helps you organize your work, prioritize what matters,
               stay on schedule, and keep track of your progress — all in one
               simple workspace.
             </p>
@@ -146,8 +158,15 @@ export default function Home() {
               <div className="grid min-h-[430px] md:grid-cols-[190px_1fr]">
                 {/* Sidebar */}
                 <aside className="hidden border-r border-border bg-muted/30 p-5 md:block">
-                  <div className="mb-8 text-lg font-bold">
-                    Task<span className="text-primary">er</span>
+                  <div className="mb-8 flex items-center gap-2 rounded-xl border border-border bg-card p-3">
+                    <img
+                      src="/eltask-logo.jpg"
+                      alt="Eltask"
+                      width="32"
+                      height="32"
+                      className="rounded-lg"
+                    />
+                    <span className="font-bold">Eltask</span>
                   </div>
 
                   <div className="space-y-2">
@@ -274,13 +293,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* What is Tasker? */}
+      {/* What is Eltask? */}
       <section className="border-y border-border bg-muted/30">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
           <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wider text-primary">
-                What is Tasker?
+                What is Eltask?
               </p>
 
               <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
@@ -290,16 +309,16 @@ export default function Home() {
 
             <div>
               <p className="leading-7 text-muted-foreground">
-                Tasker is a task management platform designed to help you take
+                Eltask is a task management platform designed to help you take
                 control of your daily work. Instead of keeping tasks in your
-                head, scattered notes, or multiple apps, Tasker gives you one
+                head, scattered notes, or multiple apps, Eltask gives you one
                 focused space to plan, organize, and complete your work.
               </p>
 
               <p className="mt-5 leading-7 text-muted-foreground">
                 Whether you're a student managing assignments, a professional
                 handling deadlines, a freelancer juggling projects, or simply
-                trying to become more productive, Tasker helps turn your plans
+                trying to become more productive, Eltask helps turn your plans
                 into actionable progress.
               </p>
             </div>
@@ -320,7 +339,7 @@ export default function Home() {
             </h2>
 
             <p className="mt-4 text-muted-foreground">
-              Tasker gives you the tools you need to stay organized without
+              Eltask gives you the tools you need to stay organized without
               making productivity feel like another task.
             </p>
           </div>
@@ -384,13 +403,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Why Tasker */}
+      {/* Why Eltask */}
       <section id="about">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
           <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wider text-primary">
-                Why Tasker?
+                Why Eltask?
               </p>
 
               <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
@@ -437,7 +456,7 @@ export default function Home() {
           </h2>
 
           <p className="mx-auto mt-4 max-w-xl text-sm leading-6 opacity-90 sm:text-base">
-            Create your Tasker account and start organizing the work that
+            Create your Eltask account and start organizing the work that
             matters to you.
           </p>
 
@@ -455,8 +474,15 @@ export default function Home() {
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
           <div>
-            <Link href="/" className="font-bold">
-              Task<span className="text-primary">er</span>
+            <Link href="/" className="flex items-center gap-2 font-bold">
+              <img
+                src="/eltask-logo.jpg"
+                alt="Eltask"
+                width="24"
+                height="24"
+                className="rounded-lg"
+              />
+              <span>Eltask</span>
             </Link>
 
             <p className="mt-1 text-xs text-muted-foreground">
@@ -465,7 +491,7 @@ export default function Home() {
           </div>
 
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Tasker. All rights reserved.
+            © {new Date().getFullYear()} Eltask. All rights reserved.
           </p>
         </div>
       </footer>

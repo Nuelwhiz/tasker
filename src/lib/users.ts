@@ -6,7 +6,7 @@ import {
 import type { MemberRole, UserStatus } from "@/lib/types/roles";
 import { setCurrentUser, setAuthCookie, clearCurrentUser } from "@/lib/auth";
 
-const STORAGE_KEY = "tasker-users";
+const STORAGE_KEY = "eltask-users";
 
 function getStoredUsers(): User[] {
   if (typeof window === "undefined") {
@@ -360,6 +360,6 @@ export async function authenticateUser(
 export function logout() {
   clearCurrentUser();
   if (typeof document !== "undefined") {
-    document.cookie = `tasker-user=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+    document.cookie = `eltask-user=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
   }
 }

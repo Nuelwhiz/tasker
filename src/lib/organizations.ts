@@ -4,7 +4,7 @@ import {
   type OrganizationStatus,
 } from "@/lib/mock-data/organizations";
 
-const STORAGE_KEY = "tasker-organizations";
+const STORAGE_KEY = "eltask-organizations";
 
 function getStoredOrganizations(): Organization[] {
   if (typeof window === "undefined") {

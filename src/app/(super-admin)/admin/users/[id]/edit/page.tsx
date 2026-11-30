@@ -53,7 +53,7 @@ export default function EditUserPage() {
     return (
       <AdminLayout
         title="User Not Found"
-        subtitle="Tasker Administration"
+        subtitle="Eltask Administration"
       >
         <div className="rounded-2xl border border-border bg-card p-10 text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-muted">

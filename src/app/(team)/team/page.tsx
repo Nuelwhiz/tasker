@@ -123,7 +123,7 @@ export default function TeamLeadDashboard() {
 
           <DashboardCard
             title="Organization"
-            value="Tasker Platform"
+            value="Eltask Platform"
             description="Your organization"
             icon={CalendarDays}
           />

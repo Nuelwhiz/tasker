@@ -46,7 +46,7 @@ export default function AdminDashboard() {
   return (
     <AdminLayout
       title="Super Admin Dashboard"
-      subtitle="Tasker Administration"
+      subtitle="Eltask Administration"
     >
       <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
         <div>
@@ -59,7 +59,7 @@ export default function AdminDashboard() {
           </h2>
 
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-            Manage organizations, users, and the Tasker platform
+            Manage organizations, users, and the Eltask platform
             from one place.
           </p>
         </div>
@@ -119,7 +119,7 @@ export default function AdminDashboard() {
             <h3 className="font-bold">Recent organizations</h3>
 
             <p className="mt-1 text-sm text-muted-foreground">
-              Organizations recently created on Tasker.
+              Organizations recently created on Eltask.
             </p>
           </div>
 
@@ -224,7 +224,7 @@ export default function AdminDashboard() {
             href="/admin/organizations"
             icon={Building2}
             title="Manage organizations"
-            description="View and manage all organizations on Tasker."
+            description="View and manage all organizations on Eltask."
           />
 
           <QuickAction

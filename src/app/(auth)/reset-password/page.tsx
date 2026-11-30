@@ -13,7 +13,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { TaskerLogo } from "@/components//layout/tasker-logo";
+import { EltaskLogo } from "@/components/layout/eltask-logo";
 
 export default function ResetPasswordPage() {
   const searchParams = useSearchParams();
@@ -120,7 +120,7 @@ export default function ResetPasswordPage() {
           </div>
 
           <div className="relative z-10 flex w-full flex-col justify-between p-12 xl:p-16">
-            <TaskerLogo light />
+            <EltaskLogo light />
 
             <div className="max-w-lg">
               <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-white/70">
@@ -132,7 +132,7 @@ export default function ResetPasswordPage() {
               </h1>
 
               <p className="mt-6 text-lg leading-8 text-white/75">
-                Keep your Tasker account secure with a strong password you can
+                Keep your Eltask account secure with a strong password you can
                 remember.
               </p>
 
@@ -154,7 +154,7 @@ export default function ResetPasswordPage() {
             </div>
 
             <p className="text-sm text-white/50">
-              © {new Date().getFullYear()} Tasker. All rights reserved.
+              © {new Date().getFullYear()} Eltask. All rights reserved.
             </p>
           </div>
         </section>
@@ -164,7 +164,7 @@ export default function ResetPasswordPage() {
           <div className="w-full max-w-md">
             {/* Mobile logo */}
             <div className="mb-12 flex items-center justify-between lg:hidden">
-              <TaskerLogo />
+              <EltaskLogo />
               <ThemeToggle />
             </div>
 
@@ -180,7 +180,7 @@ export default function ResetPasswordPage() {
                   </h2>
 
                   <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                    Create a new password for your Tasker account.
+                    Create a new password for your Eltask account.
                   </p>
 
                   {email && (
@@ -366,7 +366,7 @@ export default function ResetPasswordPage() {
 
                 <p className="mt-4 text-sm leading-6 text-muted-foreground">
                   Your password has been updated successfully. You can now
-                  sign in to your Tasker account using your new password.
+                  sign in to your Eltask account using your new password.
                 </p>
 
                 <Link

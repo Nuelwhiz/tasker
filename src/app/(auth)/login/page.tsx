@@ -13,7 +13,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { TaskerLogo } from "@/components/layout/tasker-logo";
+import { EltaskLogo } from "@/components/layout/eltask-logo";
 import { authenticateUser } from "@/lib/users";
 
 export default function LoginPage() {
@@ -75,7 +75,7 @@ export default function LoginPage() {
           </div>
 
           <div className="relative z-10 flex w-full flex-col justify-between p-12 xl:p-16">
-            <TaskerLogo light />
+            <EltaskLogo light />
 
             <div className="max-w-lg">
               <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-white/70">
@@ -109,7 +109,7 @@ export default function LoginPage() {
             </div>
 
             <p className="text-sm text-white/50">
-              © {new Date().getFullYear()} Tasker. All rights reserved.
+              © {new Date().getFullYear()} Eltask. All rights reserved.
             </p>
           </div>
         </section>
@@ -117,7 +117,7 @@ export default function LoginPage() {
         <section className="flex min-h-screen items-center justify-center px-5 py-12 sm:px-8">
           <div className="w-full max-w-md">
             <div className="mb-12 flex items-center justify-between lg:hidden">
-              <TaskerLogo />
+              <EltaskLogo />
               <ThemeToggle />
             </div>
 
@@ -131,7 +131,7 @@ export default function LoginPage() {
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                Sign in to your Tasker account to continue.
+                Sign in to your Eltask account to continue.
               </p>
             </div>
 

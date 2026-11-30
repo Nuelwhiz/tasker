@@ -77,7 +77,7 @@ export default function UsersPage() {
   return (
     <AdminLayout
       title="Users"
-      subtitle="Tasker Administration"
+      subtitle="Eltask Administration"
     >
       <div className="space-y-6">
         {/* Page Header */}
@@ -98,7 +98,7 @@ export default function UsersPage() {
             </h2>
 
             <p className="mt-1 text-sm text-muted-foreground">
-              Manage users across all Tasker organizations.
+              Manage users across all Eltask organizations.
             </p>
           </div>
 

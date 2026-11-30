@@ -46,7 +46,7 @@ export default function OrganizationsPage() {
   return (
     <AdminLayout
       title="Organizations"
-      subtitle="Tasker Administration"
+      subtitle="Eltask Administration"
     >
       {/* Breadcrumb */}
       <div className="mb-6 flex items-center gap-2 text-sm text-muted-foreground">
@@ -74,7 +74,7 @@ export default function OrganizationsPage() {
 
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
             Manage organizations, administrators, and user access
-            across the Tasker platform.
+            across the Eltask platform.
           </p>
         </div>
 
@@ -92,7 +92,7 @@ export default function OrganizationsPage() {
         <SummaryCard
           title="Total organizations"
           value={organizations.length.toString()}
-          description="Organizations on Tasker"
+          description="Organizations on Eltask"
           icon={Building2}
         />
 
@@ -132,7 +132,7 @@ export default function OrganizationsPage() {
             </h3>
 
             <p className="mt-1 text-sm text-muted-foreground">
-              View and manage every organization on Tasker.
+              View and manage every organization on Eltask.
             </p>
           </div>
 

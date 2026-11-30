@@ -1,7 +1,7 @@
 import type { Meeting } from "@/lib/mock-data/meetings";
 import { meetings } from "@/lib/mock-data/meetings";
 
-const STORAGE_KEY = "tasker-meetings";
+const STORAGE_KEY = "eltask-meetings";
 
 function getStoredMeetings(): Meeting[] {
   if (typeof window === "undefined") {

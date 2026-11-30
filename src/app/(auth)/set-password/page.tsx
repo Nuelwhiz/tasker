@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Eye, EyeOff, LockKeyhole } from "lucide-react";
 
-import { TaskerLogo } from "@/components/layout/tasker-logo";
+import { EltaskLogo } from "@/components/layout/eltask-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { createUser } from "@/lib/services/user-service";
 import { setCurrentUser, memberRoleToUserRole } from "@/lib/auth";
@@ -114,7 +114,7 @@ export default function SetPasswordPage() {
         teamId: newUser.teamId,
       });
 
-      document.cookie = `tasker-user=${JSON.stringify({
+      document.cookie = `eltask-user=${JSON.stringify({
         id: newUser.id,
         name: newUser.name,
         email: newUser.email,
@@ -148,7 +148,7 @@ export default function SetPasswordPage() {
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_35%)]" />
 
             <div className="relative flex w-full flex-col justify-between p-12 xl:p-16">
-              <TaskerLogo light />
+              <EltaskLogo light />
 
               <div className="max-w-lg">
                 <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15">
@@ -160,13 +160,13 @@ export default function SetPasswordPage() {
                 </h1>
 
                 <p className="mt-5 text-lg leading-8 text-white/75">
-                  Your Tasker account is ready. Sign in and start
+                  Your Eltask account is ready. Sign in and start
                   managing your work with your team.
                 </p>
               </div>
 
               <p className="text-sm text-white/60">
-                © {new Date().getFullYear()} Tasker. All rights reserved.
+© {new Date().getFullYear()} Eltask. All rights reserved.
               </p>
             </div>
           </section>
@@ -175,7 +175,7 @@ export default function SetPasswordPage() {
           <section className="flex min-h-screen items-center justify-center px-5 py-12 sm:px-8">
             <div className="w-full max-w-md">
               <div className="mb-12 flex items-center justify-between lg:hidden">
-                <TaskerLogo />
+                <EltaskLogo />
                 <ThemeToggle />
               </div>
 
@@ -189,7 +189,7 @@ export default function SetPasswordPage() {
                 </h2>
 
                 <p className="mt-3 text-muted-foreground">
-                  Your Tasker account is ready. You can now sign in
+                  Your Eltask account is ready. You can now sign in
                   with your new password.
                 </p>
 
@@ -219,7 +219,7 @@ export default function SetPasswordPage() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_35%)]" />
 
           <div className="relative flex w-full flex-col justify-between p-12 xl:p-16">
-            <TaskerLogo light />
+            <EltaskLogo light />
 
             <div className="max-w-lg">
               <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15">
@@ -227,7 +227,7 @@ export default function SetPasswordPage() {
               </div>
 
               <h1 className="text-4xl font-bold tracking-tight text-white xl:text-5xl">
-                Secure your Tasker account.
+                Secure your Eltask account.
               </h1>
 
               <p className="mt-5 text-lg leading-8 text-white/75">
@@ -237,7 +237,7 @@ export default function SetPasswordPage() {
             </div>
 
             <p className="text-sm text-white/60">
-              © {new Date().getFullYear()} Tasker. All rights reserved.
+              © {new Date().getFullYear()} Eltask. All rights reserved.
             </p>
           </div>
         </section>
@@ -246,7 +246,7 @@ export default function SetPasswordPage() {
         <section className="flex min-h-screen items-center justify-center px-5 py-12 sm:px-8">
           <div className="w-full max-w-md">
             <div className="mb-12 flex items-center justify-between lg:hidden">
-              <TaskerLogo />
+              <EltaskLogo />
               <ThemeToggle />
             </div>
 
@@ -261,7 +261,7 @@ export default function SetPasswordPage() {
                 </h2>
 
                 <p className="mt-3 text-muted-foreground">
-                  Create a secure password for your Tasker account.
+                  Create a secure password for your Eltask account.
                 </p>
               </div>
 

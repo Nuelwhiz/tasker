@@ -47,11 +47,11 @@ export default function RegisterPage() {
             </p>
 
             <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-              Your Tasker account starts with an invitation.
+              Your Eltask account starts with an invitation.
             </h1>
 
             <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-              Tasker is designed around organizations and teams. Your
+              Eltask is designed around organizations and teams. Your
               administrator sends you an invitation, and you use that
               invitation to securely create your account and join your
               workspace.
@@ -80,7 +80,7 @@ export default function RegisterPage() {
                 number: "03",
                 title: "Set up your account",
                 description:
-                  "Create your password and complete your profile to start using Tasker.",
+                  "Create your password and complete your profile to start using Eltask.",
               },
             ].map((step) => {
               const Icon = step.icon;
@@ -154,7 +154,7 @@ export default function RegisterPage() {
 
       <footer className="border-t border-border">
         <div className="mx-auto max-w-7xl px-4 py-8 text-center text-xs text-muted-foreground sm:px-6 lg:px-8">
-          © {new Date().getFullYear()} Tasker. All rights reserved.
+          © {new Date().getFullYear()} Eltask. All rights reserved.
         </div>
       </footer>
     </main>

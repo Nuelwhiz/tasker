@@ -210,7 +210,7 @@ export default function UserDetailsPage() {
     return (
       <AdminLayout
         title="User"
-        subtitle="Tasker Administration"
+        subtitle="Eltask Administration"
       >
         <div className="space-y-6">
           <div className="h-5 w-40 animate-pulse rounded bg-muted" />
@@ -230,7 +230,7 @@ export default function UserDetailsPage() {
     return (
       <AdminLayout
         title="User Not Found"
-        subtitle="Tasker Administration"
+        subtitle="Eltask Administration"
       >
         <div className="rounded-2xl border border-border bg-card p-10 text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-muted">
@@ -261,7 +261,7 @@ export default function UserDetailsPage() {
   return (
     <AdminLayout
       title="User Details"
-      subtitle="Tasker Administration"
+      subtitle="Eltask Administration"
     >
       <div className="space-y-6">
         {/* Notification */}

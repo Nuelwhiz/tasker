@@ -1,7 +1,7 @@
 import type { Notification } from "@/lib/mock-data/notifications";
 import { notifications as initialNotifications } from "@/lib/mock-data/notifications";
 
-const STORAGE_KEY = "tasker-notifications";
+const STORAGE_KEY = "eltask-notifications";
 
 function getStoredNotifications(): Notification[] {
   if (typeof window === "undefined") {

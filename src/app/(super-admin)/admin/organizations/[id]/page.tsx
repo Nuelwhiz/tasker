@@ -71,7 +71,7 @@ export default function OrganizationDetailsPage() {
     return (
       <AdminLayout
         title="Organization Details"
-        subtitle="Tasker Administration"
+        subtitle="Eltask Administration"
       >
         <div className="animate-pulse">
           {/* Breadcrumb skeleton */}
@@ -131,7 +131,7 @@ export default function OrganizationDetailsPage() {
     return (
       <AdminLayout
         title="Organization Not Found"
-        subtitle="Tasker Administration"
+        subtitle="Eltask Administration"
       >
         <div className="flex min-h-100 flex-col items-center justify-center text-center">
           <Building2 className="h-12 w-12 text-muted-foreground/40" />
@@ -198,7 +198,7 @@ export default function OrganizationDetailsPage() {
   return (
     <AdminLayout
       title="Organization Details"
-      subtitle="Tasker Administration"
+      subtitle="Eltask Administration"
     >
       {/* Breadcrumb */}
       <div className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">

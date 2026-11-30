@@ -1,7 +1,7 @@
 import type { UserRole } from "@/lib/types/roles";
 import type { MemberRole } from "@/lib/types/roles";
 
-const AUTH_STORAGE_KEY = "tasker-current-user";
+const AUTH_STORAGE_KEY = "eltask-current-user";
 
 export type CurrentUser = {
   id: number;
@@ -49,7 +49,7 @@ export function setAuthCookie(user: CurrentUser) {
     return;
   }
 
-  document.cookie = `tasker-user=${JSON.stringify({
+  document.cookie = `eltask-user=${JSON.stringify({
     id: user.id,
     name: user.name,
     email: user.email,
@@ -65,7 +65,7 @@ export function clearAuthCookie() {
   if (typeof document === "undefined") {
     return;
   }
-  document.cookie = `tasker-user=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+  document.cookie = `eltask-user=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
 }
 
 export function memberRoleToUserRole(role: MemberRole): UserRole {

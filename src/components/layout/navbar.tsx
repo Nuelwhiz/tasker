@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { ThemeToggle } from "../theme-toggle";
+import { EltaskLogo } from "./eltask-logo";
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -15,9 +16,9 @@ export function Navbar() {
         <Link
           href="/"
           onClick={() => setIsOpen(false)}
-          className="text-xl font-bold tracking-tight text-foreground"
+          className="flex items-center gap-2"
         >
-          Task<span className="text-primary">er</span>
+          <EltaskLogo showText />
         </Link>
 
         {/* Desktop Navigation */}

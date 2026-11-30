@@ -87,7 +87,7 @@ export default function InviteOrganizationPage() {
   return (
     <AdminLayout
       title="Invite Organization"
-      subtitle="Tasker Administration"
+      subtitle="Eltask Administration"
     >
       <div className="mx-auto max-w-4xl">
         {/* Breadcrumb */}
@@ -136,7 +136,7 @@ export default function InviteOrganizationPage() {
 
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
             Send an invitation to an organization and its
-            administrator to join the Tasker platform.
+            administrator to join the Eltask platform.
           </p>
         </div>
 
@@ -273,7 +273,7 @@ export default function InviteOrganizationPage() {
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">
                   An invitation will be sent to the administrator&apos;s
                   email address. They can use the invitation to
-                  complete their setup and access their Tasker
+                  complete their setup and access their Eltask
                   organization dashboard.
                 </p>
               </div>
