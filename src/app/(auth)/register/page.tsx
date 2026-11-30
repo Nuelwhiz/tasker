@@ -6,7 +6,6 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function RegisterPage() {
   return (
@@ -21,8 +20,6 @@ export default function RegisterPage() {
           </Link>
 
           <div className="flex items-center gap-3">
-            <ThemeToggle />
-
             <Link
               href="/login"
               className="hidden rounded-lg px-4 py-2 text-sm font-semibold transition-colors hover:bg-muted sm:block"

@@ -12,7 +12,6 @@ import {
   Mail,
   ShieldCheck,
 } from "lucide-react";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { EltaskLogo } from "@/components/layout/eltask-logo";
 import { authenticateUser } from "@/lib/users";
 
@@ -63,10 +62,6 @@ export default function LoginPage() {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <div className="absolute right-5 top-5 z-20">
-        <ThemeToggle />
-      </div>
-
       <div className="grid min-h-screen lg:grid-cols-2">
         <section className="relative hidden overflow-hidden bg-primary lg:flex">
           <div className="absolute inset-0">
@@ -118,7 +113,6 @@ export default function LoginPage() {
           <div className="w-full max-w-md">
             <div className="mb-12 flex items-center justify-between lg:hidden">
               <EltaskLogo />
-              <ThemeToggle />
             </div>
 
             <div className="mb-8">

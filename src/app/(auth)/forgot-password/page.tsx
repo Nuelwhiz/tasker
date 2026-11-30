@@ -9,7 +9,6 @@ import {
   Mail,
   ShieldCheck,
 } from "lucide-react";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { EltaskLogo } from "@/components/layout/eltask-logo";
 
 export default function ForgotPasswordPage() {
@@ -53,10 +52,6 @@ export default function ForgotPasswordPage() {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <div className="absolute right-5 top-5 z-20">
-        <ThemeToggle />
-      </div>
-
       <div className="grid min-h-screen lg:grid-cols-2">
         {/* Left side */}
         <section className="relative hidden overflow-hidden bg-primary lg:flex">
@@ -111,7 +106,6 @@ export default function ForgotPasswordPage() {
             {/* Mobile logo */}
             <div className="mb-12 flex items-center justify-between lg:hidden">
               <EltaskLogo />
-              <ThemeToggle />
             </div>
 
             {!isSent ? (

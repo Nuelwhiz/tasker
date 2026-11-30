@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
-import { ThemeToggle } from "../theme-toggle";
 import { EltaskLogo } from "./eltask-logo";
 
 export function Navbar() {
@@ -13,13 +12,7 @@ export function Navbar() {
     <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Logo */}
-        <Link
-          href="/"
-          onClick={() => setIsOpen(false)}
-          className="flex items-center gap-2"
-        >
-          <EltaskLogo showText />
-        </Link>
+        <EltaskLogo showText onClick={() => setIsOpen(false)} />
 
         {/* Desktop Navigation */}
         <div className="hidden items-center gap-8 md:flex">
@@ -47,8 +40,6 @@ export function Navbar() {
 
         {/* Desktop Actions */}
         <div className="hidden items-center gap-3 md:flex">
-          <ThemeToggle />
-
           <Link
             href="/login"
             className="rounded-lg px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
@@ -66,8 +57,6 @@ export function Navbar() {
 
         {/* Mobile Actions */}
         <div className="flex items-center gap-2 md:hidden">
-          <ThemeToggle />
-
           <button
             type="button"
             onClick={() => setIsOpen((prev) => !prev)}

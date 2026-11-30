@@ -6,6 +6,7 @@ interface EltaskLogoProps {
   showText?: boolean;
   light?: boolean;
   size?: "sm" | "md" | "lg";
+  onClick?: (e: React.MouseEvent) => void;
 }
 
 export function EltaskLogo({
@@ -13,6 +14,7 @@ export function EltaskLogo({
   showText = true,
   light = false,
   size = "md",
+  onClick,
 }: EltaskLogoProps) {
   const sizes = {
     sm: { container: "h-8 w-8", icon: "h-4 w-4", text: "text-lg" },
@@ -23,7 +25,7 @@ export function EltaskLogo({
   const s = sizes[size];
 
   return (
-    <Link href={href} className="inline-flex items-center gap-2">
+    <Link href={href} onClick={onClick} className="inline-flex items-center gap-2">
       <div
         className={`flex ${s.container} items-center justify-center rounded-xl ${
           light

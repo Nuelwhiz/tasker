@@ -13,8 +13,6 @@ import AdminSidebar, {
   UserRole,
 } from "@/components/layout/admin-sidebar";
 
-import { ThemeToggle } from "@/components/theme-toggle";
-
 import {
   getNotifications,
   markAllNotificationsAsRead,
@@ -267,8 +265,6 @@ export default function AdminLayout({
 
           {/* Header right */}
           <div className="flex items-center gap-3">
-            <ThemeToggle />
-
             {/* Notifications */}
             <div className="relative">
               <button
