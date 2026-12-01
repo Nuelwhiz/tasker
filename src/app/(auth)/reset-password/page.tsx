@@ -12,7 +12,6 @@ import {
   LockKeyhole,
   ShieldCheck,
 } from "lucide-react";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { EltaskLogo } from "@/components/layout/eltask-logo";
 
 export default function ResetPasswordPage() {
@@ -107,10 +106,6 @@ export default function ResetPasswordPage() {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <div className="absolute right-5 top-5 z-20">
-        <ThemeToggle />
-      </div>
-
       <div className="grid min-h-screen lg:grid-cols-2">
         {/* Left side */}
         <section className="relative hidden overflow-hidden bg-primary lg:flex">
@@ -120,7 +115,7 @@ export default function ResetPasswordPage() {
           </div>
 
           <div className="relative z-10 flex w-full flex-col justify-between p-12 xl:p-16">
-            <EltaskLogo light />
+            <EltaskLogo light rounded={false} />
 
             <div className="max-w-lg">
               <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-white/70">
@@ -164,8 +159,7 @@ export default function ResetPasswordPage() {
           <div className="w-full max-w-md">
             {/* Mobile logo */}
             <div className="mb-12 flex items-center justify-between lg:hidden">
-              <EltaskLogo />
-              <ThemeToggle />
+              <EltaskLogo rounded={false} />
             </div>
 
             {!isSuccess ? (

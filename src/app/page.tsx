@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -7,6 +10,7 @@ import {
   Clock3,
   ListTodo,
   ShieldCheck,
+  Sparkles,
   Target,
   Users,
   Zap,
@@ -82,83 +86,139 @@ const benefits = [
   },
 ];
 
+const initialPreviewTasks = [
+  {
+    id: 1,
+    title: "Finish project proposal",
+    priority: "High",
+    done: true,
+  },
+  {
+    id: 2,
+    title: "Review team tasks",
+    priority: "Medium",
+    done: false,
+  },
+  {
+    id: 3,
+    title: "Update portfolio",
+    priority: "Low",
+    done: false,
+  },
+];
+
 export default function Home() {
+  const [previewTasks, setPreviewTasks] = useState(initialPreviewTasks);
+  const [activeTab, setActiveTab] = useState("Overview");
+
+  const togglePreviewTask = (id: number) => {
+    setPreviewTasks((prev) =>
+      prev.map((task) =>
+        task.id === id ? { ...task, done: !task.done } : task
+      )
+    );
+  };
+
+  const completedCount =
+    6 + previewTasks.filter((task) => task.done).length;
+  const inProgressCount =
+    8 - previewTasks.filter((task) => task.done).length;
+
   return (
     <main className="min-h-screen overflow-hidden bg-background text-foreground">
       <Navbar />
 
       {/* Hero */}
       <section className="relative">
-        <div className="absolute inset-x-0 top-0 -z-10 h-[600px] bg-[radial-gradient(circle_at_top,rgba(37,99,235,0.12),transparent_60%)] dark:bg-[radial-gradient(circle_at_top,rgba(59,130,246,0.12),transparent_60%)]" />
+        {/* Ambient Background Grid & Radial Glow */}
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgba(100,116,139,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(100,116,139,0.07)_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(circle_at_top,rgba(37,99,235,0.16),transparent_60%)] dark:bg-[radial-gradient(circle_at_top,rgba(59,130,246,0.18),transparent_60%)]" />
 
-        <div className="mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:px-8 lg:pb-28">
+        <div className="mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:px-8 lg:pb-28">
           <div className="mx-auto max-w-4xl text-center">
-            <div className="flex flex-col items-center mb-6">
-              <div className="relative inline-flex items-center justify-center p-2 bg-primary/10 rounded-2xl border border-primary/20 shadow-sm">
+            {/* Floating App Icon Badge */}
+            <div className="animate-fade-up mb-6 flex flex-col items-center">
+              <div className="animate-float group relative inline-flex items-center justify-center rounded-2xl border border-primary/25 bg-card p-2 shadow-md transition-transform duration-300 hover:scale-105">
+                <div className="absolute -inset-1 -z-10 rounded-2xl bg-primary/20 opacity-60 blur-md transition-opacity group-hover:opacity-100" />
                 <img
                   src="/eltask-logo.jpg"
                   alt="Eltask Logo"
                   width="64"
                   height="64"
-                  className="rounded-xl shadow-lg"
+                  className="rounded-xl"
                 />
               </div>
             </div>
 
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-medium text-muted-foreground shadow-sm sm:text-sm">
-              <span className="h-2 w-2 rounded-full bg-success" />
+            {/* Pill Badge */}
+            <div className="animate-fade-up-delay-1 mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-4 py-1.5 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur-sm sm:text-sm">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
+              </span>
               A simpler way to manage your work
             </div>
 
-            <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-6xl lg:text-7xl">
+            {/* Headline */}
+            <h1 className="animate-fade-up-delay-1 text-4xl font-extrabold leading-[1.12] tracking-tight sm:text-6xl lg:text-7xl">
               Turn your tasks
-              <span className="block text-primary">into progress.</span>
+              <span className="mt-1 block bg-gradient-to-r from-primary via-blue-500 to-emerald-500 bg-clip-text text-transparent">
+                into progress.
+              </span>
             </h1>
 
-            <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+            <p className="animate-fade-up-delay-2 mx-auto mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
               Eltask helps you organize your work, prioritize what matters,
               stay on schedule, and keep track of your progress — all in one
               simple workspace.
             </p>
 
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            {/* Primary & Secondary CTAs */}
+            <div className="animate-fade-up-delay-2 mt-9 flex flex-col justify-center gap-3.5 sm:flex-row">
               <Link
                 href="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:opacity-90 sm:text-base"
+                className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/30 sm:text-base"
               >
-                Get started for free
-                <ArrowRight className="h-4 w-4" />
+                <span>Get started for free</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
 
               <Link
                 href="#how-it-works"
-                className="inline-flex items-center justify-center rounded-xl border border-border bg-card px-6 py-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted sm:text-base"
+                className="inline-flex items-center justify-center rounded-xl border border-border bg-card px-7 py-3.5 text-sm font-semibold text-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-muted/60 sm:text-base"
               >
                 See how it works
               </Link>
             </div>
           </div>
 
-          {/* Product Preview */}
-          <div className="relative mx-auto mt-16 max-w-6xl sm:mt-20">
-            <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-primary/10 blur-3xl" />
+          {/* Interactive Product Preview */}
+          <div className="animate-fade-up-delay-3 relative mx-auto mt-16 max-w-6xl sm:mt-20">
+            <div className="absolute -inset-4 -z-10 rounded-[2.25rem] bg-gradient-to-r from-primary/20 via-blue-500/10 to-emerald-500/15 blur-3xl" />
 
-            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+            <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-2xl transition-all duration-500 hover:border-primary/30">
               {/* Browser header */}
-              <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+              <div className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-3">
                 <div className="flex gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-danger/70" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-warning/70" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-success/70" />
                 </div>
 
-                <div className="mx-auto hidden h-7 max-w-sm flex-1 rounded-md bg-muted sm:block" />
+                <div className="mx-auto hidden h-7 max-w-sm flex-1 items-center justify-center rounded-md border border-border/60 bg-background/80 px-3 text-[11px] text-muted-foreground sm:flex">
+                  app.eltask.io/dashboard
+                </div>
+
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-medium text-primary">
+                  <Sparkles className="h-3 w-3" />
+                  Interactive preview
+                </span>
               </div>
 
-              <div className="grid min-h-[430px] md:grid-cols-[190px_1fr]">
+              <div className="grid min-h-[440px] md:grid-cols-[200px_1fr]">
                 {/* Sidebar */}
-                <aside className="hidden border-r border-border bg-muted/30 p-5 md:block">
-                  <div className="mb-8 flex items-center gap-2 rounded-xl border border-border bg-card p-3">
+                <aside className="hidden border-r border-border bg-muted/20 p-5 md:block">
+                  <div className="mb-8 flex items-center gap-2.5 rounded-xl border border-border bg-card p-3 shadow-sm">
                     <img
                       src="/eltask-logo.jpg"
                       alt="Eltask"
@@ -166,27 +226,29 @@ export default function Home() {
                       height="32"
                       className="rounded-lg"
                     />
-                    <span className="font-bold">Eltask</span>
+                    <span className="font-bold tracking-tight">Eltask</span>
                   </div>
 
-                  <div className="space-y-2">
-                    {[
-                      { label: "Overview", active: true },
-                      { label: "My Tasks", active: false },
-                      { label: "Completed", active: false },
-                      { label: "Settings", active: false },
-                    ].map(({ label, active }) => (
-                      <div
-                        key={label}
-                        className={`rounded-lg px-3 py-2.5 text-sm font-medium ${
-                          active
-                            ? "bg-primary/10 text-primary"
-                            : "text-muted-foreground"
-                        }`}
-                      >
-                        {label}
-                      </div>
-                    ))}
+                  <div className="space-y-1.5">
+                    {["Overview", "My Tasks", "Completed", "Settings"].map(
+                      (label) => {
+                        const active = activeTab === label;
+                        return (
+                          <button
+                            key={label}
+                            type="button"
+                            onClick={() => setActiveTab(label)}
+                            className={`w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-all duration-200 ${
+                              active
+                                ? "bg-primary text-primary-foreground shadow-sm"
+                                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        );
+                      }
+                    )}
                   </div>
                 </aside>
 
@@ -195,7 +257,7 @@ export default function Home() {
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
                       <p className="text-xs text-muted-foreground sm:text-sm">
-                        Monday, September 7
+                        {activeTab} • Live Workspace
                       </p>
 
                       <h3 className="mt-1 text-xl font-bold sm:text-2xl">
@@ -203,24 +265,37 @@ export default function Home() {
                       </h3>
                     </div>
 
-                    <button className="w-fit rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">
+                    <Link
+                      href="/register"
+                      className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-all duration-200 hover:scale-[1.02] hover:opacity-95"
+                    >
                       + New task
-                    </button>
+                    </Link>
                   </div>
 
                   {/* Stats */}
                   <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
                     {[
-                      ["12", "Total tasks"],
-                      ["5", "In progress"],
-                      ["3", "Due today"],
-                      ["7", "Completed"],
-                    ].map(([value, label]) => (
+                      { value: "12", label: "Total tasks", accent: "" },
+                      {
+                        value: String(inProgressCount),
+                        label: "In progress",
+                        accent: "text-primary",
+                      },
+                      { value: "3", label: "Due today", accent: "text-warning" },
+                      {
+                        value: String(completedCount),
+                        label: "Completed",
+                        accent: "text-success",
+                      },
+                    ].map(({ value, label, accent }) => (
                       <div
                         key={label}
-                        className="rounded-xl border border-border bg-background p-4"
+                        className="rounded-xl border border-border bg-background p-4 transition-all duration-200 hover:border-primary/40 hover:shadow-sm"
                       >
-                        <p className="text-xl font-bold sm:text-2xl">
+                        <p
+                          className={`text-xl font-bold transition-all sm:text-2xl ${accent}`}
+                        >
                           {value}
                         </p>
                         <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">
@@ -233,56 +308,57 @@ export default function Home() {
                   {/* Tasks */}
                   <div className="mt-7">
                     <div className="mb-3 flex items-center justify-between">
-                      <h4 className="text-sm font-semibold">Today's tasks</h4>
-                      <span className="text-xs text-primary">View all</span>
+                      <h4 className="text-sm font-semibold">
+                        Today&apos;s tasks{" "}
+                        <span className="ml-1.5 text-xs font-normal text-muted-foreground">
+                          (click to toggle)
+                        </span>
+                      </h4>
+                      <span className="text-xs font-medium text-primary">
+                        View all
+                      </span>
                     </div>
 
-                    <div className="space-y-2">
-                      {[
-                        {
-                          title: "Finish project proposal",
-                          priority: "High",
-                          done: true,
-                        },
-                        {
-                          title: "Review team tasks",
-                          priority: "Medium",
-                          done: false,
-                        },
-                        {
-                          title: "Update portfolio",
-                          priority: "Low",
-                          done: false,
-                        },
-                      ].map((task) => (
-                        <div
-                          key={task.title}
-                          className="flex items-center gap-3 rounded-xl border border-border bg-background p-3 sm:p-4"
+                    <div className="space-y-2.5">
+                      {previewTasks.map((task) => (
+                        <button
+                          key={task.id}
+                          type="button"
+                          onClick={() => togglePreviewTask(task.id)}
+                          className="group flex w-full items-center gap-3 rounded-xl border border-border bg-background p-3 text-left transition-all duration-200 hover:border-primary/40 hover:bg-muted/30 sm:p-4"
                         >
                           <div
-                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ${
                               task.done
-                                ? "border-success bg-success text-white"
-                                : "border-border"
+                                ? "scale-105 border-success bg-success text-white"
+                                : "border-muted-foreground/40 group-hover:border-primary"
                             }`}
                           >
                             {task.done && <Check className="h-3 w-3" />}
                           </div>
 
                           <span
-                            className={`min-w-0 flex-1 truncate text-xs font-medium sm:text-sm ${
+                            className={`min-w-0 flex-1 truncate text-xs font-medium transition-colors sm:text-sm ${
                               task.done
                                 ? "text-muted-foreground line-through"
-                                : ""
+                                : "text-foreground"
                             }`}
                           >
                             {task.title}
                           </span>
 
-                          <span className="hidden rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-medium text-primary sm:inline-block">
+                          <span
+                            className={`hidden rounded-full px-2.5 py-1 text-[10px] font-semibold sm:inline-block ${
+                              task.priority === "High"
+                                ? "bg-danger/10 text-danger"
+                                : task.priority === "Medium"
+                                  ? "bg-warning/15 text-warning"
+                                  : "bg-primary/10 text-primary"
+                            }`}
+                          >
                             {task.priority}
                           </span>
-                        </div>
+                        </button>
                       ))}
                     </div>
                   </div>
@@ -316,10 +392,10 @@ export default function Home() {
               </p>
 
               <p className="mt-5 leading-7 text-muted-foreground">
-                Whether you're a student managing assignments, a professional
-                handling deadlines, a freelancer juggling projects, or simply
-                trying to become more productive, Eltask helps turn your plans
-                into actionable progress.
+                Whether you&apos;re a student managing assignments, a
+                professional handling deadlines, a freelancer juggling projects,
+                or simply trying to become more productive, Eltask helps turn
+                your plans into actionable progress.
               </p>
             </div>
           </div>
@@ -351,13 +427,15 @@ export default function Home() {
               return (
                 <div
                   key={feature.title}
-                  className="rounded-2xl border border-border bg-card p-6 transition-all hover:-translate-y-1 hover:shadow-lg"
+                  className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5"
                 >
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary transition-all duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground">
                     <Icon className="h-5 w-5" />
                   </div>
 
-                  <h3 className="mt-5 font-semibold">{feature.title}</h3>
+                  <h3 className="mt-5 font-semibold transition-colors group-hover:text-primary">
+                    {feature.title}
+                  </h3>
 
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">
                     {feature.description}
@@ -387,12 +465,15 @@ export default function Home() {
 
           <div className="mt-14 grid gap-8 md:grid-cols-3">
             {steps.map((step) => (
-              <div key={step.number} className="relative">
-                <span className="text-5xl font-bold text-primary/15">
+              <div
+                key={step.number}
+                className="group relative rounded-2xl border border-transparent bg-card/60 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-border hover:bg-card hover:shadow-md"
+              >
+                <span className="text-5xl font-extrabold text-primary/20 transition-colors duration-300 group-hover:text-primary/40">
                   {step.number}
                 </span>
 
-                <h3 className="mt-2 text-xl font-semibold">{step.title}</h3>
+                <h3 className="mt-3 text-xl font-semibold">{step.title}</h3>
 
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">
                   {step.description}
@@ -429,9 +510,11 @@ export default function Home() {
                 return (
                   <div
                     key={benefit.title}
-                    className="rounded-2xl border border-border bg-card p-5"
+                    className="group rounded-2xl border border-border bg-card p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg"
                   >
-                    <Icon className="h-5 w-5 text-primary" />
+                    <div className="inline-flex rounded-lg bg-primary/10 p-2.5 text-primary transition-transform duration-300 group-hover:scale-110">
+                      <Icon className="h-5 w-5" />
+                    </div>
 
                     <h3 className="mt-4 font-semibold">{benefit.title}</h3>
 
@@ -448,8 +531,11 @@ export default function Home() {
 
       {/* Final CTA */}
       <section className="px-4 pb-20 sm:px-6 lg:px-8 lg:pb-24">
-        <div className="mx-auto max-w-7xl overflow-hidden rounded-3xl bg-primary px-6 py-16 text-center text-primary-foreground sm:px-12">
-          <CheckCircle2 className="mx-auto h-10 w-10 opacity-90" />
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-blue-600 to-blue-700 px-6 py-16 text-center text-primary-foreground shadow-2xl shadow-primary/20 sm:px-12">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-emerald-400/20 blur-3xl" />
+
+          <CheckCircle2 className="mx-auto h-10 w-10 opacity-95" />
 
           <h2 className="mx-auto mt-5 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
             Ready to turn your plans into progress?
@@ -462,10 +548,10 @@ export default function Home() {
 
           <Link
             href="/register"
-            className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-slate-900 transition-all hover:-translate-y-0.5 sm:text-base"
+            className="group mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-semibold text-slate-900 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl sm:text-base"
           >
-            Get started for free
-            <ArrowRight className="h-4 w-4" />
+            <span>Get started for free</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </div>
       </section>

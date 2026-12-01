@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Settings } from "lucide-react";
 
 import AdminLayout from "@/components/layout/admin-layout";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function OrganizationSettings() {
   return (
@@ -77,6 +78,18 @@ export default function OrganizationSettings() {
                   Enabled
                 </button>
               </div>
+            </div>
+
+            <div className="flex items-center justify-between p-4 rounded-lg border border-border bg-background">
+              <div>
+                <p className="text-sm font-medium text-foreground">
+                  Appearance
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Choose your preferred theme.
+                </p>
+              </div>
+              <ThemeToggle />
             </div>
           </div>
         </div>

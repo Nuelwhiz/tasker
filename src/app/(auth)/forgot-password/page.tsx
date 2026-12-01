@@ -61,7 +61,7 @@ export default function ForgotPasswordPage() {
           </div>
 
           <div className="relative z-10 flex w-full flex-col justify-between p-12 xl:p-16">
-            <EltaskLogo light />
+            <EltaskLogo light rounded={false} />
 
             <div className="max-w-lg">
               <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-white/70">
@@ -105,7 +105,7 @@ export default function ForgotPasswordPage() {
           <div className="w-full max-w-md">
             {/* Mobile logo */}
             <div className="mb-12 flex items-center justify-between lg:hidden">
-              <EltaskLogo />
+              <EltaskLogo rounded={false} />
             </div>
 
             {!isSent ? (

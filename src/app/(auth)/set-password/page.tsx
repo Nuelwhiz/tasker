@@ -5,7 +5,6 @@ import Link from "next/link";
 import { CheckCircle2, Eye, EyeOff, LockKeyhole } from "lucide-react";
 
 import { EltaskLogo } from "@/components/layout/eltask-logo";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { createUser } from "@/lib/services/user-service";
 import { setCurrentUser, memberRoleToUserRole } from "@/lib/auth";
 import type { User } from "@/lib/mock-data/users";
@@ -138,17 +137,13 @@ export default function SetPasswordPage() {
   if (success) {
     return (
       <main className="min-h-screen bg-background text-foreground">
-        <div className="absolute right-5 top-5 z-20">
-          <ThemeToggle />
-        </div>
-
         <div className="grid min-h-screen lg:grid-cols-2">
           {/* Left panel */}
           <section className="relative hidden overflow-hidden bg-primary lg:flex">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_35%)]" />
 
             <div className="relative flex w-full flex-col justify-between p-12 xl:p-16">
-              <EltaskLogo light />
+              <EltaskLogo light rounded={false} />
 
               <div className="max-w-lg">
                 <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15">
@@ -175,8 +170,7 @@ export default function SetPasswordPage() {
           <section className="flex min-h-screen items-center justify-center px-5 py-12 sm:px-8">
             <div className="w-full max-w-md">
               <div className="mb-12 flex items-center justify-between lg:hidden">
-                <EltaskLogo />
-                <ThemeToggle />
+                <EltaskLogo rounded={false} />
               </div>
 
               <div className="text-center">
@@ -209,10 +203,6 @@ export default function SetPasswordPage() {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <div className="absolute right-5 top-5 z-20">
-        <ThemeToggle />
-      </div>
-
       <div className="grid min-h-screen lg:grid-cols-2">
         {/* Left panel */}
         <section className="relative hidden overflow-hidden bg-primary lg:flex">
@@ -247,7 +237,6 @@ export default function SetPasswordPage() {
           <div className="w-full max-w-md">
             <div className="mb-12 flex items-center justify-between lg:hidden">
               <EltaskLogo />
-              <ThemeToggle />
             </div>
 
             <div>
